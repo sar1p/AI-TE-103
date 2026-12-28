@@ -22,164 +22,386 @@ Repositori firmware ESP32 pendamping (standalone): [`sar1p/DryGuard`](https://gi
 
 ---
 
-## Tutorial Setup dari Nol (Step-by-Step Reproducible Setup)
+## Tutorial Lengkap untuk Pemula dari Nol (Tinggal Ikuti Satu per Satu)
 
-### Prasyarat Sistem
-- **Git** (untuk *clone* repositori; opsional jika memakai `install.ps1` / `install.sh` yang mendukung unduh ZIP otomatis)
-- **Python 3.12 (64-bit)** (untuk instalasi manual `.venv`; launcher otomatis `run.bat` / `run.sh` dapat menyiapkan runtime Python 3.12 lokal di `.runtime/`)
-- **Google Colab** (browser modern, untuk menjalankan notebook Program 4 & Program 5 tanpa setup Python/GPU lokal)
-- **PlatformIO CLI / VS Code (PlatformIO IDE)** + compiler **`g++`** (opsional, khusus untuk build/flash firmware ESP32 dan menjalankan 46 unit test C++ Program 5)
-- **Akun Blynk Cloud gratis** (`https://blynk.cloud`, opsional, khusus untuk dashboard IoT Web & Mobile HTML Program 5)
+> **Jangan bingung kalau baru pertama kali.** Panduan ini ditulis pelan-pelan dari nol, anggap saja belum pernah pakai Git, Python, Terminal, Google Colab, ESP32, atau Blynk sama sekali. Cukup ikuti langkahnya **berurutan dari atas ke bawah**.
+>
+> - Kalau **cuma mau demo program di laptop / browser** → cukup ikuti **Langkah 0 sampai Langkah 4** (+ **Langkah 7** untuk buka slide & skematik).
+> - Kalau **mau rakit & nyalakan alat fisik ESP32 + aplikasi HP Blynk** → lanjutkan ke **Langkah 5 dan Langkah 6**.
 
-### Langkah 0 — Clone Repositori & Aktifkan Virtual Environment (`.venv`)
+---
+
+### Langkah 0 — Pasang Alat Dasar di Laptop (Lewati Kalau Sudah Punya)
+
+#### 0.1 Pasang Git (alat untuk mengunduh proyek dari GitHub)
+1. Buka browser (Chrome / Edge), lalu buka alamat: `https://git-scm.com/downloads`.
+2. Klik tombol **Download** sesuai sistem laptop Anda (**Windows**, **macOS**, atau **Linux**).
+3. Di Windows, buka file installer `.exe` yang selesai diunduh.
+4. Klik **Next** terus sampai muncul tombol **Install** → klik **Install** → tunggu selesai → klik **Finish**. *(Semua pilihan bawaan biarkan saja, tidak perlu diubah.)*
+
+#### 0.2 Pasang Python 3.12 (bahasa pemrograman untuk menjalankan aplikasi)
+1. Buka alamat: `https://www.python.org/downloads/`.
+2. Cari dan unduh **Python seri 3.12** (contoh: `3.12.x`).
+3. Buka file installer yang sudah diunduh.
+4. **SANGAT PENTING (Windows):** sebelum menekan tombol install, **WAJIB centang kotak paling bawah bertuliskan `Add python.exe to PATH`**.
+   - *Kenapa wajib dicentang?* Kalau lupa dicentang, nanti saat Anda ketik `python`, komputer akan bingung dan muncul error *"python is not recognized"*.
+5. Klik **Install Now** → tunggu sampai muncul tulisan **Setup was successful** → klik **Close**.
+
+#### 0.3 Cara Membuka Terminal & Mengecek Pemasangan Berhasil
+"Terminal" adalah kotak layar tempat kita menempelkan perintah teks lalu menekan **Enter**:
+- **Di Windows:** tekan tombol **Windows** di keyboard → ketik `PowerShell` → klik aplikasi **Windows PowerShell**.
+- **Di macOS:** tekan tombol **Cmd + Spasi** → ketik `Terminal` → tekan **Enter**.
+- **Di Linux:** tekan **Ctrl + Alt + T**.
+
+Sekarang ketik dua perintah ini satu per satu (setiap selesai satu baris, tekan **Enter**):
+```text
+git --version
+python --version
+```
+- **Tanda berhasil:** muncul tulisan versi, misalnya `git version 2.4x.x` dan `Python 3.12.x`.
+- **Kalau `python` tidak dikenali di Windows:** coba ketik `py -3.12 --version`. Kalau tetap gagal, pasang ulang Python 3.12 dan pastikan kotak **`Add python.exe to PATH`** sudah dicentang.
+
+---
+
+### Langkah 1 — Unduh Folder Proyek `AI-TE-103` ke Laptop (Pilih Salah Satu Cara)
+
+#### Cara A — Paling Gampang (Download ZIP, Tanpa Ketik Perintah)
+1. Buka browser ke: `https://github.com/sar1p/AI-TE-103`.
+2. Klik tombol hijau **`<> Code`** di sebelah kanan atas daftar file.
+3. Klik **`Download ZIP`** dan tunggu unduhan selesai.
+4. Buka folder **Downloads** di komputer Anda.
+5. Klik kanan file **`AI-TE-103-main.zip`** → pilih **`Extract All...`** → klik **`Extract`**.
+6. Sekarang Anda punya folder **`AI-TE-103-main`** di dalam **Downloads**. *(Kalau membuka folder ini, di dalamnya harus terlihat file `app.py`, `run.bat`, dan `README.md`.)*
+
+#### Cara B — Pakai Git di Terminal (Lebih Rapi)
+1. Buka **PowerShell** (Windows) atau **Terminal** (macOS/Linux).
+2. Ketik perintah ini **satu baris demi satu baris**, lalu tekan **Enter** setiap barisnya:
+
+```bash
+cd Downloads
+git clone https://github.com/sar1p/AI-TE-103.git
+cd AI-TE-103
+```
+
+3. Cek isi foldernya:
+   - **Windows PowerShell:** ketik `dir` lalu **Enter**.
+   - **macOS / Linux:** ketik `ls` lalu **Enter**.
+4. **Tanda berhasil:** terlihat file **`app.py`**, **`run.bat`**, **`README.md`**, serta folder **`program4_tensorflow_keras`** dan **`program5_tubes_edge_ai`**.
+
+---
+
+### Langkah 2 — Menjalankan Program 1, 2, dan 3 (Aplikasi Web Streamlit)
+
+Program 1 (**Fuzzy Logic**), Program 2 (**Search Algorithm**), dan Program 3 (**Multi-Agent System & Diagnostics**) sudah digabung jadi satu aplikasi web interaktif di [`app.py`](app.py).
+
+#### Cara A — Paling Mudah (Otomatis, Tinggal Klik 2×)
+- **Windows (kalau sudah punya foldernya dari Langkah 1):**
+  1. Buka folder `AI-TE-103` (atau `AI-TE-103-main`) di **File Explorer**.
+  2. Cari file bernama **[`run.bat`](run.bat)** (atau **[`run_demo.bat`](run_demo.bat)**).
+  3. **Klik 2×** file tersebut.
+  4. Akan muncul jendela hitam. **Jangan ditutup dulu!** Pertama kali dijalankan, dia otomatis menyiapkan Python 3.12 dan mengunduh paket (butuh internet, tunggu ±1–3 menit).
+  5. Kalau sudah selesai, **browser akan terbuka sendiri** menampilkan aplikasi di `http://localhost:8501`.
+- **Windows (installer otomatis dari nol lewat PowerShell):**
+  Kalau Anda menjalankan skrip **[`install.ps1`](install.ps1)** di dalam folder proyek, skrip ini otomatis mengunduh proyek ke `Downloads\AI-TE-103` lalu menjalankan launcher:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+  ```
+- **macOS / Linux:**
+  1. Buka Terminal di dalam folder `AI-TE-103`.
+  2. Ketik `bash run.sh` lalu tekan **Enter** (di macOS bisa juga buka file **[`run.command`](run.command)** pada hasil `git clone`).
+  3. Kalau mau install otomatis dari nol ke `~/Downloads/AI-TE-103`, jalankan `bash install.sh` dari dalam folder proyek.
+
+**Cara memakai aplikasi setelah browser terbuka:**
+- Lihat **menu samping kiri (sidebar)**:
+  - **Program 1 (Fuzzy Logic):** pilih menu *Fuzzy speed control* untuk mengatur jarak aman dan baterai lalu melihat perubahan kecepatan robot.
+  - **Program 2 (Search Algorithm):** pilih menu *Routing / Comparison* untuk melihat perbandingan rute A*, D* Lite, dan AD*.
+  - **Program 3 (Multi-Agent System & Diagnostics):** pilih menu *Fleet coordination* untuk simulasi koordinasi robot + diagnosa kerusakan.
+- **Cara mematikan aplikasi kalau sudah selesai:** klik jendela hitam Terminal/PowerShell yang tadi terbuka, lalu tekan **`Ctrl + C`** (atau cukup tutup jendelanya).
+
+#### Cara B — Manual (Untuk yang Mau Coba Perintah & Cek 245 Tes Otomatis)
+Kita akan membuat **`.venv`**, yaitu *"kamar khusus"* untuk library Python proyek ini supaya tidak bertabrakan dengan program lain di laptop Anda.
+
+1. Pastikan Terminal berada di dalam folder `AI-TE-103` (terlihat file `app.py`).
+2. Buat dan aktifkan `.venv`:
 
 **Windows (PowerShell):**
 ```powershell
-git clone https://github.com/sar1p/AI-TE-103.git
-cd AI-TE-103
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
+> **Kalau muncul tulisan merah *"running scripts is disabled on this system"* di Windows:**
+> Jalankan perintah ini sekali saja, lalu tekan **`Y`** dan **Enter**, kemudian ulangi baris `.\.venv\Scripts\Activate.ps1`:
+> ```powershell
+> Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+> ```
 
-**Linux / macOS (Bash/Zsh):**
+**Linux / macOS (Terminal):**
 ```bash
-git clone https://github.com/sar1p/AI-TE-103.git
-cd AI-TE-103
 python3.12 -m venv .venv
 source .venv/bin/activate
 ```
 
-### Langkah 1 — Program 1–3 (Aplikasi Streamlit Utama: Fuzzy Logic, Search, MAS & Diagnostics)
-
-#### Opsi A: Launcher & Installer Otomatis (Tanpa Setup Global)
-- **Windows (dari repo lokal):** double-click [`run.bat`](run.bat) (atau [`run_demo.bat`](run_demo.bat)) untuk menyiapkan `.venv` Python 3.12 secara lokal, memasang dependensi terkunci, dan membuka Streamlit otomatis di browser.
-- **Windows (installer otomatis dari nol via PowerShell):** gunakan [`install.ps1`](install.ps1) untuk meng-clone/mengunduh proyek ke `Downloads\AI-TE-103` lalu menjalankan launcher:
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-  ```
-- **Linux / macOS (dari repo lokal):** jalankan [`run.sh`](run.sh) lewat Terminal (`bash run.sh`), atau buka [`run.command`](run.command) pada clone Git macOS.
-- **Linux / macOS (installer otomatis dari nol):** jalankan [`install.sh`](install.sh) (`bash install.sh`) untuk meng-clone/mengunduh proyek ke `~/Downloads/AI-TE-103` lalu menjalankan `run.sh`.
-- Rincian opsi launcher (`--verify`, `--setup-only`, `--no-browser`, `--port`): [`docs/WINDOWS_LAUNCHER.md`](docs/WINDOWS_LAUNCHER.md) & [`docs/UNIX_LAUNCHER.md`](docs/UNIX_LAUNCHER.md).
-
-#### Opsi B: Instalasi Manual & Uji Otomatis (`245 passed`)
-Di dalam `.venv` yang sudah aktif:
+3. **Tanda `.venv` sudah aktif:** di paling kiri baris tempat mengetik muncul tulisan **`(.venv)`**.
+4. Pasang semua library yang dibutuhkan lalu jalankan aplikasi:
 ```bash
 pip install -r requirements.txt -c constraints.txt
 streamlit run app.py
 ```
-Jalankan seluruh unit test Program 1–3 (status terverifikasi: **`245 passed`**):
+5. *(Opsional)* Jalankan **245 tes otomatis** untuk memastikan semua modul Program 1–3 bebas error:
 ```bash
 pip install -r requirements-dev.txt -c constraints.txt
 pytest -q
 ```
-*(Alternatif CLI per modul: `python -m expert_system`, `python -m fuzzy_logic`, `python -m multi_agent_system`, dan `python search_algorithm/main.py`.)*
+   - **Tanda berhasil:** baris paling bawah menampilkan **`245 passed`**.
+6. *(Opsional)* Menjalankan lewat mode teks (CLI): `python -m expert_system`, `python -m fuzzy_logic`, `python -m multi_agent_system`, dan `python search_algorithm/main.py`.
+7. Panduan opsi tambahan launcher (`--verify`, `--setup-only`, `--no-browser`, `--port`): [`docs/WINDOWS_LAUNCHER.md`](docs/WINDOWS_LAUNCHER.md) & [`docs/UNIX_LAUNCHER.md`](docs/UNIX_LAUNCHER.md).
 
-### Langkah 2 — Program 4 (Tutorial TensorFlow & Keras — `y = sin(x)`)
-Panduan ringkas tersedia di [`program4_tensorflow_keras/README.md`](program4_tensorflow_keras/README.md).
-1. **Google Colab (Disarankan):** buka [`program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb`](program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb) di Google Colab, lalu klik **Runtime → Run all** untuk menjalankan perbandingan **Model 1 (`16 → 1`)** vs **Model 2 (`16 → 16 → 1`)** pada kurva `y = sin(x)` dengan *Gaussian noise*.
-2. **Jalankan Lokal:**
-   ```bash
-   pip install tensorflow numpy matplotlib notebook
-   jupyter notebook program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb
+---
+
+### Langkah 3 — Menjalankan Program 4 (Google Colab: Tutorial TensorFlow & Keras `y = sin(x)`)
+
+> **Sekadar info biar tidak salah paham:** **TensorFlow & Keras** adalah library Python untuk latihan *neural network* memprediksi kurva `y = sin(x)` — dipakai **khusus di Program 4** ini saja, **bukan** di alat jemuran ESP32 (Program 5 memakai Decision Tree murni C++).
+
+Panduan ringkas khusus folder ini juga tersedia di [`program4_tensorflow_keras/README.md`](program4_tensorflow_keras/README.md).
+
+#### Cara 1 — Google Colab (Paling Gampang, Tidak Perlu Install Apa-Apa!)
+1. Buka browser (Chrome / Edge) dan **login akun Google (Gmail)** Anda.
+2. Buka alamat: `https://colab.research.google.com/`.
+3. Di kotak pop-up yang muncul, klik tab **`GitHub`** (kalau pop-up tertutup, klik menu atas **`File` → `Open notebook`** → tab **`GitHub`**).
+4. Tempel link ini ke kotak pencarian, lalu tekan **Enter**:
+   ```text
+   https://github.com/sar1p/AI-TE-103
    ```
+5. Akan muncul daftar file `.ipynb`. Klik file:
+   **[`program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb`](program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb)**.
+6. Setelah notebook terbuka, klik menu atas **`Runtime`** → **`Run all`**.
+7. Jika muncul peringatan *"Warning: This notebook was not authored by Google"*, klik saja tombol **`Run anyway`**.
+8. **Tunggu ±1–2 menit** tanpa menutup tab.
+9. **Tanda berhasil:** di sebelah kiri setiap kotak kode muncul **centang hijau**, dan di bagian bawah keluar grafik perbandingan **Model 1 (`16 → 1`)** vs **Model 2 (`16 → 16 → 1`)** pada kurva `y = sin(x)`.
 
-### Langkah 3 — Program 5 (Colab, Training Dual-Tree ML & 3 Weather APIs)
-Dependensi ML Program 5 diisolasi pada [`program5_tubes_edge_ai/requirements.txt`](program5_tubes_edge_ai/requirements.txt) agar tidak bentrok dengan `constraints.txt` milik Program 1–3.
-1. **Google Colab (100% *Self-Contained*):** buka [`program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb`](program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb) di Google Colab, lalu klik **Runtime → Run all** (sudah mencakup uji live **BMKG + Open-Meteo + MET Norway**, training 8 algoritma ML, ablasi Local vs Hybrid + noise, dan ekspor header C `model_edge_ai.h`).
-2. **Training & Uji Live 3 API Cuaca Lokal:**
-   ```bash
-   pip install -r program5_tubes_edge_ai/requirements.txt
-   python program5_tubes_edge_ai/colab/train_and_export.py
-   python program5_tubes_edge_ai/colab/weather_apis.py
-   ```
-   Hasil training tersimpan pada [`program5_tubes_edge_ai/colab/model_edge_ai.h`](program5_tubes_edge_ai/colab/model_edge_ai.h), [`program5_tubes_edge_ai/colab/results_summary.json`](program5_tubes_edge_ai/colab/results_summary.json), dan grafik evaluasi pada [`program5_tubes_edge_ai/colab/figures/`](program5_tubes_edge_ai/colab/figures/).
+#### Cara 2 — Upload Manual ke Colab atau Jalankan Lokal di Laptop
+- **Upload manual ke Colab:** buka `https://colab.research.google.com/` → tab **`Upload`** → pilih file `program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb` dari folder hasil ekstrak Langkah 1 → klik **`Runtime` → `Run all`**.
+- **Jalankan lokal di laptop** (tanpa browser Colab):
+  ```bash
+  pip install tensorflow numpy matplotlib notebook
+  jupyter notebook program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb
+  ```
+  Setelah browser terbuka, klik menu **`Cell` / `Run` → `Run All Cells`**.
 
-### Langkah 4 — Program 5 (Firmware ESP32 + Hardware Setup)
+---
 
-#### 4.1 Wiring Pinout Fisik ESP32 (`ESP32-D0WD-V3 rev 3.1`)
+### Langkah 4 — Menjalankan Program 5 Bagian AI / ML (Google Colab: 8 Algoritma + 3 API Cuaca)
 
-| Komponen | Pin ESP32 | Catu Daya & Ground | Catatan Kalibrasi & Protokol |
-|---|---|---|---|
-| **AHT25** (Suhu & Kelembapan, `I2C 0x38`) | `SDA = GPIO 22`, `SCL = GPIO 23` | `VCC = 3V3`, `GND = Common GND` | CRC-8 `0x31`, soft-reset `0xBA`, offset `T = -2.1°C` & `RH = -10.0%` sejajar konsensus 3-API (`81.2%`), polling `>= 2000 ms`, Wi-Fi safe (menggantikan DHT11) |
-| **Rain Sensor** (`AO`, ADC1, *inverted*) | `AO = GPIO 34` | `VCC = 3V3`, `GND = Common GND` | Kalibrasi 20×: `dry = 4095`, `wet = 1909`, `deadband < 0.05`, override darurat `>= 0.35` |
-| **LDR Sensor** (`AO`, ADC1, *inverted*) | `AO = GPIO 35` | `VCC = 3V3`, `GND = Common GND` | Kalibrasi 20×: `dark = 3766`, `bright = 2154` |
-| **Stepper 28BYJ-48 + Driver ULN2003** | `IN1..IN4 = GPIO 13, 12, 14, 27` | `VCC = 5V`, `GND = Common GND` | Urutan `AccelStepper`: `13, 14, 12, 27`; wajib **Common GND** dengan ESP32 dan jangan catu motor dari pin GPIO ESP32 |
+Folder ini berisi pelatihan AI jemuran pintar (**Dual-Tree Decision Tree**), perbandingan 8 algoritma, data cuaca Dayeuhkolot 2024–2026, dan uji live 3 API cuaca gratis (**BMKG, Open-Meteo, MET Norway**).
 
-#### 4.2 Install PlatformIO CLI
-```bash
-pip install platformio
-```
-*(Atau gunakan ekstensi **PlatformIO IDE** di VS Code.)*
+#### Cara 1 — Google Colab (Paling Gampang & 100% Lengkap Sendiri)
+1. Buka `https://colab.research.google.com/` (pastikan sudah login Gmail).
+2. Klik tab **`GitHub`** (atau menu **`File` → `Open notebook` → `GitHub`**).
+3. Tempel `https://github.com/sar1p/AI-TE-103` → tekan **Enter**.
+4. Klik file:
+   **[`program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb`](program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb)**.
+5. Klik menu atas **`Runtime`** → **`Run all`**.
+6. Jika muncul peringatan Google, klik **`Run anyway`**.
+7. **Tunggu ±2–3 menit.** Hasil yang akan muncul otomatis di layar:
+   - Pengambilan data live dari **3 API cuaca** (**BMKG**, **Open-Meteo**, **MET Norway**).
+   - Tabel perbandingan performa **8 algoritma ML** dan skor kelayakan Edge AI.
+   - Grafik distribusi kelas, *feature importance*, *confusion matrix*, dan benchmark.
+   - Pembuatan file model C++ **[`model_edge_ai.h`](program5_tubes_edge_ai/colab/model_edge_ai.h)** siap ditanam ke ESP32.
 
-#### 4.3 Siapkan `Secrets.h` Lokal (JANGAN Pernah Di-Commit)
-Salin [`Secrets.example.h`](program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h) menjadi `Secrets.h` di folder yang sama, lalu isi `WIFI_SSID` / `WIFI_PASSWORD` (opsional `WIFI_FALLBACK_SSID` / `WIFI_FALLBACK_PASSWORD` untuk failover otomatis), `BLYNK_TEMPLATE_ID` (`TMPL662RYRQiX`), dan `BLYNK_AUTH_TOKEN`.
+#### Cara 2 — Jalankan Lokal di Laptop (Pakai `.venv-ml` Terpisah)
+Library ML Program 5 diisolasi pada [`program5_tubes_edge_ai/requirements.txt`](program5_tubes_edge_ai/requirements.txt) supaya tidak mengganggu versi paket Program 1–3.
 
 **Windows (PowerShell):**
 ```powershell
-Copy-Item program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.example.h program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.h
-git check-ignore program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.h
+python -m venv .venv-ml
+.\.venv-ml\Scripts\Activate.ps1
+pip install -r program5_tubes_edge_ai/requirements.txt
+python program5_tubes_edge_ai/colab/train_and_export.py
+python program5_tubes_edge_ai/colab/weather_apis.py
 ```
 
-**Linux / macOS:**
+**Linux / macOS (Terminal):**
 ```bash
-cp program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.h
+python3.12 -m venv .venv-ml
+source .venv-ml/bin/activate
+pip install -r program5_tubes_edge_ai/requirements.txt
+python program5_tubes_edge_ai/colab/train_and_export.py
+python program5_tubes_edge_ai/colab/weather_apis.py
+```
+
+- File hasil training & grafik tersimpan di: [`program5_tubes_edge_ai/colab/model_edge_ai.h`](program5_tubes_edge_ai/colab/model_edge_ai.h), [`program5_tubes_edge_ai/colab/results_summary.json`](program5_tubes_edge_ai/colab/results_summary.json), dan [`program5_tubes_edge_ai/colab/figures/`](program5_tubes_edge_ai/colab/figures/).
+
+---
+
+### Langkah 5 — Merakit Alat & Mengunggah Firmware Program 5 ke ESP32 (Dari Nol)
+
+> **Catatan:** Langkah ini hanya perlu kalau Anda ingin menyalakan alat fisik ESP32. Kalau hanya ingin presentasi atau melihat kode saja, lewati ke **Langkah 7**.
+
+#### 5.1 Siapkan Komponen Fisik
+- 1× Board **ESP32 DevKit (`ESP32-D0WD-V3 rev 3.1`)**
+- 1× Kabel **Micro-USB DATA** *(pastikan kabel bisa transfer data, bukan kabel cas HP abal-abal yang tidak terbaca komputer)*
+- 1× Sensor **AHT25** (suhu & kelembapan, jalur I2C `0x38`)
+- 1× **Rain Sensor (MH-RD)** + modul komparatornya
+- 1× Sensor **LDR** (sensor cahaya) + modulnya
+- 1× **Motor Stepper 28BYJ-48** + **Driver ULN2003**
+- 1× Adaptor / catu daya **5V eksternal** untuk motor + kabel jumper secukupnya
+
+*(Lihat gambar rangkaian lengkap di [`DryGuard_EdgeAI_Clothesline.png`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.png) dan daftar komponen di [`DryGuard_EdgeAI_Clothesline_BOM.csv`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline_BOM.csv).)*
+
+#### 5.2 Colok Kabel (Wiring) Satu per Satu
+> **PERINGATAN KESELAMATAN:** **Cabut dulu kabel USB ESP32 dari laptop** sebelum mencolok kabel jumper apa pun supaya tidak korsleting!
+
+| Komponen | Kaki di Modul | Sambungkan ke ESP32 / Catu | Peringatan Penting |
+|---|---|---|---|
+| **AHT25** (`I2C 0x38`) | `VCC` / `GND` / `SDA` / `SCL` | `3V3` / `GND` / **`GPIO 22`** / **`GPIO 23`** | **WAJIB `3V3` (jangan `5V`!)**; CRC-8 `0x31`, soft-reset `0xBA`, offset `T = -2.1°C` & `RH = -10.0%` sejajar konsensus 3-API (`81.2%`), polling `>= 2000 ms` |
+| **Rain Sensor** (`MH-RD`) | `VCC` / `GND` / **`AO`** | `3V3` / `GND` / **`GPIO 34`** | Pakai pin **`AO` (Analog Out), BUKAN `DO`**; kalibrasi 20×: `dry = 4095`, `wet = 1909`, `deadband < 0.05`, override darurat `>= 0.35` |
+| **LDR Sensor** | `VCC` / `GND` / **`AO`** | `3V3` / `GND` / **`GPIO 35`** | Pakai pin **`AO` (Analog Out), BUKAN `DO`**; kalibrasi 20×: `dark = 3766`, `bright = 2154` |
+| **ULN2003 + 28BYJ-48** | `IN1, IN2, IN3, IN4` | **`GPIO 13, 12, 14, 27`** | Urutan `AccelStepper`: `13, 14, 12, 27`; colok soket putih 28BYJ-48 ke papan ULN2003 |
+| **Catu Motor ULN2003** | `+` dan `-` | **`5V` eksternal** dan **Common `GND`** | **WAJIB sambungkan `GND` adaptor 5V ke `GND` ESP32 (Common GND)**; jangan ambil daya motor dari pin GPIO ESP32 |
+
+#### 5.3 Colok ESP32 ke Laptop & Cari Nomor Port (`COM3`, dll.)
+1. Colok kabel Micro-USB data dari ESP32 ke laptop.
+2. **Di Windows:**
+   - Klik kanan tombol **Start (Windows)** → pilih **`Device Manager`**.
+   - Klik panah kecil di sebelah **`Ports (COM & LPT)`**.
+   - Catat angka di samping tulisan **Silicon Labs CP210x** atau **USB-SERIAL CH340**, misalnya **`COM3`** atau **`COM5`**.
+   - *Kalau menu `Ports` tidak muncul:* (a) coba ganti kabel USB ke kabel data yang bagus, atau (b) install driver **CP2102** (Silicon Labs) / **CH340** sesuai tulisan kecil pada chip dekat colokan USB ESP32.
+3. **Di Linux / macOS:** buka Terminal lalu ketik `ls /dev/ttyUSB*` (Linux) atau `ls /dev/cu.usbserial*` (macOS).
+
+#### 5.4 Pasang PlatformIO CLI (Alat untuk Mengirim Kode ke ESP32)
+Di Terminal (boleh di luar `.venv` atau di dalam `.venv`), ketik:
+```bash
+pip install platformio
+pio --version
+```
+- **Tanda berhasil:** muncul tulisan versi, misalnya `PlatformIO Core, version 6.x.x`. *(Pengguna VS Code juga bisa memasang ekstensi **PlatformIO IDE**.)*
+
+#### 5.5 Buat File Rahasia `Secrets.h` (JANGAN Pernah Di-upload ke GitHub!)
+File [`Secrets.example.h`](program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h) adalah contoh kosong. Kita salin menjadi **`Secrets.h`** di folder yang sama:
+
+- **Cara Gampang (File Explorer):** buka folder `AI-TE-103\program5_tubes_edge_ai\firmware\firmware\dryguard\src\` → klik `Secrets.example.h` → **Copy (`Ctrl + C`)** → **Paste (`Ctrl + V`)** → ganti namanya menjadi **`Secrets.h`** → buka dengan Notepad.
+- **Atau lewat Windows PowerShell:**
+  ```powershell
+  Copy-Item program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.example.h program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.h
+  ```
+- **Atau lewat Linux / macOS:**
+  ```bash
+  cp program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.h
+  ```
+
+Isi bagian di dalam tanda kutip pada `Secrets.h`:
+- `WIFI_SSID` → nama Wi-Fi rumah/hotspot Anda (**WAJIB frekuensi 2.4 GHz**, ESP32 tidak bisa 5 GHz).
+- `WIFI_PASSWORD` → password Wi-Fi tersebut.
+- `WIFI_FALLBACK_SSID` & `WIFI_FALLBACK_PASSWORD` → *(opsional)* nama & password hotspot HP cadangan kalau Wi-Fi utama hilang.
+- `BLYNK_TEMPLATE_ID` → isi `TMPL662RYRQiX` (atau ID template baru Anda dari Langkah 6).
+- `BLYNK_AUTH_TOKEN` → token rahasia perangkat dari Langkah 6. *(Kalau baru mau uji offline tanpa Wi-Fi/Blynk, biarkan kosong `""` — ESP32 tetap jalan dalam mode **Local-Only AI**!)*
+
+Pastikan Git tidak akan meng-upload `Secrets.h` (aturan `**/Secrets.h` sudah ada di [`.gitignore`](.gitignore)):
+```bash
 git check-ignore program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.h
 ```
-*(Aturan `**/Secrets.h` sudah aktif di [`.gitignore`](.gitignore). Jika `Secrets.h` dibiarkan kosong atau tidak dibuat, firmware tetap dapat dikompilasi dan berjalan dalam mode Offline Local-Only AI.)*
+- **Tanda aman:** path file `Secrets.h` dicetak kembali di layar (artinya sudah diabaikan oleh Git).
 
-#### 4.4 Jalankan 46 Unit Test C++ Tanpa Hardware (`46/46 PASS`)
-Membutuhkan `g++` (kompilasi ketat `-std=c++11 -Wall -Wextra -Werror -pedantic`):
+#### 5.6 *(Opsional)* Uji 46 Tes Otomatis C++ Tanpa Alat
+Kalau laptop Anda punya compiler `g++`, Anda bisa menguji logika firmware tanpa mencolok ESP32:
 ```bash
 python program5_tubes_edge_ai/firmware/tools/run_tests.py
 ```
+- **Tanda berhasil:** semua tes hijau **`46/46 PASS`**.
 
-#### 4.5 Build & Flash ke ESP32
+#### 5.7 Kirim (Flash) Kode ke ESP32
+Di Terminal (dari dalam folder `AI-TE-103`), jalankan (ganti **`COM3`** dengan nomor port dari Langkah 5.3):
 ```bash
 pio run -d program5_tubes_edge_ai/firmware -t upload --upload-port COM3
 ```
-*(Ganti `COM3` sesuai port serial OS Anda, mis. `/dev/ttyUSB0` di Linux atau `/dev/cu.usbserial-*` di macOS. Konfigurasi di [`platformio.ini`](program5_tubes_edge_ai/firmware/platformio.ini) menetapkan partisi `min_spiffs.csv`, **`board_build.flash_mode = dout`**, dan **`board_build.f_flash = 40000000L` (`40 MHz`)** agar boot stabil tanpa loop pada modul flash SPI.)*
+- Pertama kali build mungkin butuh ±2–5 menit karena PlatformIO mengunduh paket ESP32 otomatis.
+- **Tips kalau macet di tulisan `Connecting....._____.....`:** tekan dan tahan tombol kecil bertuliskan **`BOOT`** di board ESP32 selama ±2 detik, lalu lepas saat persen upload mulai jalan.
+- **Tanda berhasil:** muncul tulisan hijau **`[SUCCESS]`** dan **`Hash of data verified`**.
+- *(Info teknis: file [`platformio.ini`](program5_tubes_edge_ai/firmware/platformio.ini) sudah mengunci partisi `min_spiffs.csv`, **`board_build.flash_mode = dout`**, dan **`board_build.f_flash = 40000000L` (`40 MHz`)** agar chip ESP32 stabil tanpa restart terus-menerus.)*
 
-#### 4.6 Serial Monitor (`115200` baud) & Daftar Perintah CLI
+#### 5.8 Cek ESP32 Lewat Serial Monitor (`115200` baud)
+Jalankan perintah ini (ganti `COM3` sesuai port Anda):
 ```bash
 pio device monitor --port COM3 --baud 115200
 ```
+> **Penting saat baru nyala:** demi keamanan supaya motor tidak langsung berputar mendadak, ESP32 **sengaja mulai dalam kondisi `SYSTEM OFF`**. Setelah layar Serial Monitor muncul, ketik perintah ini **berurutan** lalu tekan **Enter**:
+> 1. `status` → lihat pembacaan suhu AHT25, cahaya LDR, hujan, dan sisa memori.
+> 2. `parity` → pastikan tertulis **`8/8 PASS`** (bukti AI di chip ESP32 sama persis dengan Python).
+> 3. `weather` → cek koneksi ke 3 API cuaca (BMKG, Open-Meteo, MET Norway).
+> 4. `mode auto` → nyalakan mode pintar otomatis agar jemuran mengikuti keputusan Edge AI!
 
-| Perintah Serial | Fungsi |
+**Daftar Lengkap Perintah Serial Monitor:**
+
+| Perintah | Kegunaan Singkat |
 |---|---|
-| `help` | Menampilkan seluruh perintah CLI yang tersedia |
-| `status` | Menampilkan status motor, pembacaan AHT25/Rain/LDR, konsensus 3 API, keputusan AI, dan memori heap |
-| `parity` | Menjalankan uji paritas 8 vektor Dual-Tree (`V0..V3` + `H0..H3`) dan benchmark latensi langsung di chip |
-| `weather` | Memicu pengambilan manual 3 API cuaca (BMKG, Open-Meteo, MET Norway) |
-| `diag i2c` | Diagnostik bus I2C & pembacaan register sensor AHT25 (`0x38`) |
-| `cal rain_dry` / `cal rain_wet` | Kalibrasi 20 sampel ADC sensor hujan kondisi kering / basah |
-| `cal ldr_dark` / `cal ldr_bright` | Kalibrasi 20 sampel ADC sensor cahaya LDR kondisi gelap / terang |
-| `cal aht` | Uji baca 20 sampel suhu & kelembapan sensor AHT25 |
-| `mode auto` / `mode extend` / `mode retract` / `mode off` | Mengatur mode kontrol (`AUTO`, bentangkan manual, tarik manual, atau matikan sistem) |
+| `help` | Tampilkan semua perintah yang tersedia |
+| `status` | Lihat status motor, sensor AHT25/Rain/LDR, konsensus 3 API, keputusan AI, dan memori |
+| `parity` | Uji kecocokan AI C++ di chip vs Python (`V0..V3` + `H0..H3`) |
+| `weather` | Paksa ambil ulang data 3 API cuaca sekarang juga |
+| `diag i2c` | Cek kabel dan alamat sensor AHT25 (`0x38`) di jalur I2C |
+| `cal rain_dry` / `cal rain_wet` | Kalibrasi ulang sensor hujan saat kering / basah (20× baca) |
+| `cal ldr_dark` / `cal ldr_bright` | Kalibrasi ulang sensor cahaya saat gelap / terang (20× baca) |
+| `cal aht` | Uji baca ulang 20 sampel suhu & kelembapan AHT25 |
+| `mode auto` / `mode extend` / `mode retract` / `mode off` | Pilih mode: Otomatis AI / Bentangkan / Tarik / Matikan sistem |
 
-Panduan detail firmware: [`program5_tubes_edge_ai/firmware/docs/SETUP.md`](program5_tubes_edge_ai/firmware/docs/SETUP.md) · [`program5_tubes_edge_ai/firmware/docs/TROUBLESHOOTING.md`](program5_tubes_edge_ai/firmware/docs/TROUBLESHOOTING.md) · [`program5_tubes_edge_ai/firmware/docs/ARCHITECTURE.md`](program5_tubes_edge_ai/firmware/docs/ARCHITECTURE.md) · [`program5_tubes_edge_ai/firmware/docs/TESTING.md`](program5_tubes_edge_ai/firmware/docs/TESTING.md).
+*(Cara keluar dari Serial Monitor: tekan **`Ctrl + C`**.)*
 
-### Langkah 5 — Program 5 (Dashboard Blynk Web & Mobile HTML)
-1. Masuk ke **Blynk Console** (`https://blynk.cloud`) → buat template **`DryGuard Edge AI`** (ID template referensi: **`TMPL662RYRQiX`**, paket Free Tier 10 datastream `V1..V10`):
+Panduan teknis lebih lengkap: [`SETUP.md`](program5_tubes_edge_ai/firmware/docs/SETUP.md) · [`TROUBLESHOOTING.md`](program5_tubes_edge_ai/firmware/docs/TROUBLESHOOTING.md) · [`ARCHITECTURE.md`](program5_tubes_edge_ai/firmware/docs/ARCHITECTURE.md) · [`TESTING.md`](program5_tubes_edge_ai/firmware/docs/TESTING.md).
 
-| Virtual Pin | Datastream | Tipe & Rentang | Fungsi & Widget |
+---
+
+### Langkah 6 — Pasang Dashboard Web & Aplikasi HP di Blynk IoT (Klik demi Klik)
+
+1. **Daftar Akun Gratis:** buka `https://blynk.cloud` → klik **Create new account** → masukkan email & ikuti verifikasi di inbox → login.
+2. **Buat Template Baru:**
+   - Klik menu kiri **`Developer Zone`** (ikon kunci pas) → **`My Templates`** → klik tombol hijau **`+ New Template`**.
+   - Isi: **Name** = `DryGuard Edge AI`, **Hardware** = `ESP32`, **Connection Type** = `WiFi` → klik **`Done`**.
+   - *(ID template referensi proyek ini adalah `TMPL662RYRQiX`.)*
+3. **Buat 10 Jalur Data (Datastreams `V1` sampai `V10`):**
+   - Di dalam template tadi, klik tab **`Datastreams`** → klik **`+ New Datastream`** → pilih **`Virtual Pin`**.
+   - Ulangi langkah itu untuk membuat **10 pin** persis seperti tabel ini (lalu klik **`Create`** tiap pin):
+
+| Virtual Pin | Name | Data Type & Range | Fungsi di Layar |
 |---|---|---|---|
 | `V1` | `temp_c` | Double (`0..60 °C`) | Suhu AHT25 (Gauge / Chart) |
 | `V2` | `rh_pct` | Double (`0..100 %`) | Kelembapan AHT25 (Gauge / Chart) |
-| `V3` | `ldr_norm` | Double (`0..1`) | Intensitas cahaya ternormalisasi |
-| `V4` | `rain_norm` | Double (`0..1`) | Indeks basah sensor hujan (`>= 0.35` override darurat) |
-| `V5` | `drying_index` | Double (`0..100`) | Indeks kelayakan jemur |
+| `V3` | `ldr_norm` | Double (`0..1`) | Intensitas cahaya (`0` gelap, `1` terang) |
+| `V4` | `rain_norm` | Double (`0..1`) | Tingkat basah hujan (`>= 0.35` tarik darurat) |
+| `V5` | `drying_index` | Double (`0..100`) | Indeks kelayakan menjemur |
 | `V6` | `ai_class` | Integer (`0..3`) | Kelas AI (`0` Optimal, `1` Waspada, `2` Hujan, `3` Malam/Lembab) |
 | `V7` | `ai_confidence` | Double (`0..100 %`) | Tingkat keyakinan prediksi AI |
 | `V8` | `position_text` | String | Status posisi (`EXTENDED`, `RETRACTED`, `EXTENDING >>`, `<< RETRACTING`, `PARTIAL`, `SYSTEM OFF`) |
-| `V9` | `override_mode` | Integer (`0..3`) | Kontrol mode (`0 = AUTO`, `1 = EXTEND`, `2 = RETRACT`, `3 = OFF`) |
+| `V9` | `override_mode` | Integer (`0..3`) | Tombol mode (`0 = AUTO`, `1 = EXTEND`, `2 = RETRACT`, `3 = OFF`) |
 | `V10` | `weather_consensus` | String | Ringkasan konsensus 3 API (`3/3 API R:..% C:..% Sumber:BMKG`) |
 
-2. **Blynk Web Dashboard:** susun 11 widget (kartu pembacaan sensor, kontrol mode `V9`, status AI/posisi, dan grafik tren) pada tab *Web Dashboard*.
-3. **Blynk Mobile HTML Widget:** pada *Developer Zone → Template `DryGuard Edge AI` → Mobile Dashboard*, tambahkan widget **Custom HTML / WebView**, unggah berkas [`program5_tubes_edge_ai/blynk/dryguard-mobile.html`](program5_tubes_edge_ai/blynk/dryguard-mobile.html), lalu hubungkan seluruh datastream **`V1..V10`** di pengaturan widget. Widget mendukung tema Dark/Light, indikator posisi (`AUTO · EXTENDED / RETRACTED`), konsensus 3 API, dan kontrol mode langsung.
+4. **Buat Perangkat & Salin Token ke ESP32:**
+   - Klik menu kiri **`Devices`** (ikon kaca pembesar) → **`+ New Device`** → pilih **`From Template`**.
+   - Pilih Template **`DryGuard Edge AI`** → klik **`Create`**.
+   - Salin dua baris kode (`BLYNK_TEMPLATE_ID` dan `BLYNK_AUTH_TOKEN`) ke file **`Secrets.h`** pada Langkah 5.5 → upload ulang firmware (Langkah 5.7).
+   - **Tanda berhasil:** di halaman `Devices`, status perangkat berubah jadi titik hijau **`Online`**.
+5. **Atur Tampilan Laptop (Web Dashboard):**
+   - Kembali ke **`My Templates` → `DryGuard Edge AI` → tab `Web Dashboard`** → klik **`Edit`**.
+   - Seret (*drag & drop*) 11 widget (Gauge/Label untuk `V1–V8`, `V10`; Segmented Switch untuk `V9`; Chart untuk riwayat suhu/kelembapan) → klik **`Save And Apply`**.
+6. **Pasang Tampilan HP (Custom Mobile HTML Widget):**
+   - Install aplikasi **`Blynk IoT`** di Play Store (Android) atau App Store (iPhone) → login akun yang sama.
+   - Di browser laptop (`blynk.cloud`), buka **`Developer Zone` → `Widget Library` / `Assets` → `My Widgets`**.
+   - Buat widget HTML baru dan unggah file **[`program5_tubes_edge_ai/blynk/dryguard-mobile.html`](program5_tubes_edge_ai/blynk/dryguard-mobile.html)**.
+   - Di aplikasi **Blynk IoT** di HP, aktifkan **Developer Mode** (menu profil → *Developer Mode*) → buka perangkat → klik ikon kunci pas → tambahkan Custom HTML widget tersebut → hubungkan **semua datastream `V1` sampai `V10`** di pengaturan widget → simpan.
+   - Tampilan HP sekarang otomatis punya tema Dark/Light, status posisi `AUTO · EXTENDED / RETRACTED`, ringkasan 3 API, dan tombol kontrol mode langsung.
 
-### Langkah 6 — Program 5 (Skematik Hardware EasyEDA Pro & Slide Presentasi)
-- **Skematik Rangkaian (EasyEDA Pro):** [`program5_tubes_edge_ai/hardware/`](program5_tubes_edge_ai/hardware/) — [`DryGuard_EdgeAI_Clothesline.pdf`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.pdf), [`DryGuard_EdgeAI_Clothesline.png`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.png), [`DryGuard_EdgeAI_Clothesline_BOM.csv`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline_BOM.csv), dan arsip proyek [`DryGuard_EdgeAI_Clothesline.zip`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.zip).
-- **Slide Presentasi (11 Slide) & Diagram Alur (Draw.io):** [`program5_tubes_edge_ai/presentation/`](program5_tubes_edge_ai/presentation/) — [`Tubes_EdgeAI_Clothesline_Kelompok1.pptx`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pptx), [`Tubes_EdgeAI_Clothesline_Kelompok1.pdf`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pdf), [`diagram_alur_implementasi.drawio`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.drawio), dan [`diagram_alur_implementasi.png`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.png).
+---
+
+### Langkah 7 — Membuka Skematik Rangkaian & Slide Presentasi
+
+- **Skematik Rangkaian (EasyEDA Pro):** buka folder [`program5_tubes_edge_ai/hardware/`](program5_tubes_edge_ai/hardware/)
+  - PDF siap cetak: [`DryGuard_EdgeAI_Clothesline.pdf`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.pdf)
+  - Gambar PNG: [`DryGuard_EdgeAI_Clothesline.png`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.png)
+  - Daftar komponen (BOM): [`DryGuard_EdgeAI_Clothesline_BOM.csv`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline_BOM.csv)
+  - Proyek asli EasyEDA Pro: [`DryGuard_EdgeAI_Clothesline.zip`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.zip)
+- **Slide Presentasi (11 Slide) & Diagram Alur (Draw.io):** buka folder [`program5_tubes_edge_ai/presentation/`](program5_tubes_edge_ai/presentation/)
+  - PowerPoint: [`Tubes_EdgeAI_Clothesline_Kelompok1.pptx`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pptx)
+  - Versi PDF: [`Tubes_EdgeAI_Clothesline_Kelompok1.pdf`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pdf)
+  - Diagram Alur (Draw.io & PNG): [`diagram_alur_implementasi.drawio`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.drawio) · [`diagram_alur_implementasi.png`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.png)
 
 ---
 
