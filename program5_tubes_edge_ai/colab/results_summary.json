@@ -1,0 +1,431 @@
+{
+  "dataset": {
+    "source": "Open-Meteo Archive + Historical Forecast API (Dayeuhkolot / Telkom U)",
+    "lat": -6.9733,
+    "lon": 107.6303,
+    "bmkg_adm4": "32.04.12.2002",
+    "date_range": "2024-05-01T01:00 .. 2026-12-20T21:00",
+    "total_samples": 23065,
+    "train_samples": 16145,
+    "train_augmented_samples": 48435,
+    "val_samples": 3459,
+    "test_samples": 3461,
+    "rain_deadband": 0.05000000074505806,
+    "class_counts": {
+      "JEMUR_OPTIMAL": 5631,
+      "WASPADA_TARIK_PROAKTIF": 882,
+      "HUJAN_DARURAT": 5175,
+      "MALAM_ATAU_LEMBAB": 11377
+    }
+  },
+  "local_dt_config": {
+    "w1": 4.0,
+    "class_weight": {
+      "0": 1.0,
+      "1": 4.0,
+      "2": 2.0,
+      "3": 1.0
+    },
+    "max_depth": 5,
+    "min_samples_leaf": 15,
+    "ccp_alpha": 0.0003,
+    "nodes_collapsed": 11,
+    "nodes_raw": 13,
+    "active_features": 6,
+    "val_f1_macro": 0.7397,
+    "val_recall_c1": 0.8067,
+    "val_precision_c1": 0.1739,
+    "val_recall_c2": 1.0
+  },
+  "hybrid_dt_config": {
+    "w1": 5.0,
+    "class_weight": {
+      "0": 1.0,
+      "1": 5.0,
+      "2": 2.0,
+      "3": 1.0
+    },
+    "max_depth": 5,
+    "min_samples_leaf": 15,
+    "ccp_alpha": 0.0005,
+    "nodes_collapsed": 13,
+    "nodes_raw": 19,
+    "active_features": 4,
+    "val_f1_macro": 0.8775,
+    "val_recall_c1": 0.7143,
+    "val_precision_c1": 0.4857,
+    "val_recall_c2": 1.0
+  },
+  "feature_importance_gini": {
+    "temp_c": 0.0,
+    "rh_pct": 0.0,
+    "dew_point_spread": 0.0149,
+    "ldr_norm": 0.3672,
+    "rain_norm": 0.5018,
+    "delta_temp_10m": 0.0,
+    "delta_rh_10m": 0.0,
+    "delta_ldr_10m": 0.0,
+    "api_rain_risk": 0.1161,
+    "api_cloud_cover": 0.0
+  },
+  "feature_importance_perm": {
+    "temp_c": 0.0,
+    "rh_pct": 0.0,
+    "dew_point_spread": 0.055,
+    "ldr_norm": 0.2611,
+    "rain_norm": 0.3475,
+    "delta_temp_10m": 0.0,
+    "delta_rh_10m": 0.0,
+    "delta_ldr_10m": 0.0,
+    "api_rain_risk": 0.1319,
+    "api_cloud_cover": 0.0
+  },
+  "ablation": {
+    "local_only_clean": {
+      "model": "DT Local (Clean)",
+      "accuracy": 0.9448,
+      "precision_macro": 0.799,
+      "precision_c1": 0.2792,
+      "recall_c1": 0.3525,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.1121,
+      "recall_rain_waspada": 0.6762,
+      "f1_macro": 0.8034,
+      "size_kb": 0.67,
+      "latency_ms": 0.011,
+      "edge_score": 88.17,
+      "params": "nodes=11 (raw 13), depth=5"
+    },
+    "local_only_dht11_noisy": {
+      "model": "DT Local (DHT11 Noisy)",
+      "accuracy": 0.939,
+      "precision_macro": 0.7931,
+      "precision_c1": 0.2635,
+      "recall_c1": 0.3607,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.1222,
+      "recall_rain_waspada": 0.6803,
+      "f1_macro": 0.7983,
+      "size_kb": 0.67,
+      "latency_ms": 0.011,
+      "edge_score": 87.86,
+      "params": "nodes=11 (raw 13), depth=5"
+    },
+    "hybrid_clean": {
+      "model": "DT Hybrid (Clean)",
+      "accuracy": 0.9584,
+      "precision_macro": 0.8575,
+      "precision_c1": 0.4601,
+      "recall_c1": 0.8033,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.1162,
+      "recall_rain_waspada": 0.9016,
+      "f1_macro": 0.8768,
+      "size_kb": 0.7,
+      "latency_ms": 0.011,
+      "edge_score": 92.57,
+      "params": "nodes=13 (raw 19), depth=5"
+    },
+    "hybrid_dht11_noisy": {
+      "model": "DT Hybrid (DHT11 Noisy)",
+      "accuracy": 0.9569,
+      "precision_macro": 0.8569,
+      "precision_c1": 0.4608,
+      "recall_c1": 0.8197,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.1182,
+      "recall_rain_waspada": 0.9098,
+      "f1_macro": 0.8769,
+      "size_kb": 0.7,
+      "latency_ms": 0.011,
+      "edge_score": 92.58,
+      "params": "nodes=13 (raw 19), depth=5"
+    }
+  },
+  "models": [
+    {
+      "model": "Decision Tree (Baseline)",
+      "accuracy": 0.9569,
+      "precision_macro": 0.837,
+      "precision_c1": 0.4262,
+      "recall_c1": 0.4262,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.0687,
+      "recall_rain_waspada": 0.7131,
+      "f1_macro": 0.8373,
+      "size_kb": 30.05,
+      "latency_ms": 0.034,
+      "edge_score": 88.76,
+      "params": "nodes=1891 (raw 1891), depth=24",
+      "feasible": "YA"
+    },
+    {
+      "model": "Decision Tree (Modified)",
+      "accuracy": 0.9584,
+      "precision_macro": 0.8575,
+      "precision_c1": 0.4601,
+      "recall_c1": 0.8033,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.1162,
+      "recall_rain_waspada": 0.9016,
+      "f1_macro": 0.8768,
+      "size_kb": 0.7,
+      "latency_ms": 0.011,
+      "edge_score": 92.57,
+      "params": "cw={1:5.0,2:2.0}, max_depth=5, msl=15, ccp=0.0005, nodes=13 (raw 19), depth=5",
+      "feasible": "YA (#1)"
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.9685,
+      "precision_macro": 0.8773,
+      "precision_c1": 0.5823,
+      "recall_c1": 0.377,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.0323,
+      "recall_rain_waspada": 0.6885,
+      "f1_macro": 0.8511,
+      "size_kb": 3251.53,
+      "latency_ms": 3.949,
+      "edge_score": 64.88,
+      "params": "trees=100, total_nodes=208034",
+      "feasible": "TIDAK (Terlalu Berat/Lambat)"
+    },
+    {
+      "model": "SVM",
+      "accuracy": 0.9668,
+      "precision_macro": 0.9075,
+      "precision_c1": 0.7222,
+      "recall_c1": 0.3197,
+      "recall_c2": 0.9922,
+      "c0_false_alarm_rate": 0.0152,
+      "recall_rain_waspada": 0.6559,
+      "f1_macro": 0.8451,
+      "size_kb": 296.86,
+      "latency_ms": 9.788,
+      "edge_score": 73.27,
+      "params": "RBF kernel, support_vectors=5410",
+      "feasible": "TIDAK (Terlalu Berat/Lambat)"
+    },
+    {
+      "model": "KNN",
+      "accuracy": 0.8997,
+      "precision_macro": 0.788,
+      "precision_c1": 0.4239,
+      "recall_c1": 0.3197,
+      "recall_c2": 0.8044,
+      "c0_false_alarm_rate": 0.0323,
+      "recall_rain_waspada": 0.562,
+      "f1_macro": 0.7672,
+      "size_kb": 646.93,
+      "latency_ms": 56.557,
+      "edge_score": 46.03,
+      "params": "k=7, stored_train_samples=16145",
+      "feasible": "TIDAK (Terlalu Berat/Lambat)"
+    },
+    {
+      "model": "Naive Bayes",
+      "accuracy": 0.8642,
+      "precision_macro": 0.8211,
+      "precision_c1": 0.6081,
+      "recall_c1": 0.3689,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.0283,
+      "recall_rain_waspada": 0.6844,
+      "f1_macro": 0.7849,
+      "size_kb": 0.83,
+      "latency_ms": 0.045,
+      "edge_score": 87.04,
+      "params": "GaussianNB (4x10 mean/var)",
+      "feasible": "YA"
+    },
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9642,
+      "precision_macro": 0.8761,
+      "precision_c1": 0.5816,
+      "recall_c1": 0.4672,
+      "recall_c2": 1.0,
+      "c0_false_alarm_rate": 0.0414,
+      "recall_rain_waspada": 0.7336,
+      "f1_macro": 0.8628,
+      "size_kb": 0.73,
+      "latency_ms": 0.018,
+      "edge_score": 91.73,
+      "params": "Multinomial L2, max_iter=1000",
+      "feasible": "YA"
+    },
+    {
+      "model": "MLP (TinyML 16x16)",
+      "accuracy": 0.9676,
+      "precision_macro": 0.8837,
+      "precision_c1": 0.6133,
+      "recall_c1": 0.377,
+      "recall_c2": 0.9984,
+      "c0_false_alarm_rate": 0.0293,
+      "recall_rain_waspada": 0.6877,
+      "f1_macro": 0.8524,
+      "size_kb": 47.09,
+      "latency_ms": 0.18,
+      "edge_score": 88.79,
+      "params": "MLP (16,16) ReLU, params=516, +45KB TFLM runtime",
+      "feasible": "YA (Butuh TFLM Runtime)"
+    }
+  ],
+  "parity": {
+    "local_matches": 3461,
+    "local_total": 3461,
+    "local_pct": 100.0,
+    "hybrid_matches": 3461,
+    "hybrid_total": 3461,
+    "hybrid_pct": 100.0
+  },
+  "test_vectors_local": [
+    {
+      "id": "V0",
+      "class_name": "JEMUR_OPTIMAL",
+      "expected_class": 0,
+      "expected_conf": 0.849,
+      "timestamp": "2026-09-20T10:00",
+      "features": [
+        28.4,
+        44.0,
+        13.423,
+        0.8989,
+        0.0,
+        0.25,
+        -0.8333,
+        0.0361
+      ]
+    },
+    {
+      "id": "V1",
+      "class_name": "WASPADA_TARIK_PROAKTIF",
+      "expected_class": 1,
+      "expected_conf": 0.5183,
+      "timestamp": "2026-11-27T12:00",
+      "features": [
+        28.7,
+        63.0,
+        7.738,
+        0.6067,
+        0.0,
+        -0.0167,
+        0.1667,
+        -0.0213
+      ]
+    },
+    {
+      "id": "V2",
+      "class_name": "HUJAN_DARURAT",
+      "expected_class": 2,
+      "expected_conf": 1.0,
+      "timestamp": "2026-11-19T17:00",
+      "features": [
+        24.5,
+        83.0,
+        3.0777,
+        0.1011,
+        0.1248,
+        -0.15,
+        1.0,
+        -0.0426
+      ]
+    },
+    {
+      "id": "V3",
+      "class_name": "MALAM_ATAU_LEMBAB",
+      "expected_class": 3,
+      "expected_conf": 0.7593,
+      "timestamp": "2026-10-01T07:00",
+      "features": [
+        22.6,
+        88.0,
+        2.0893,
+        0.1522,
+        0.0,
+        0.3167,
+        -1.1667,
+        0.0243
+      ]
+    }
+  ],
+  "test_vectors_hybrid": [
+    {
+      "id": "H0",
+      "class_name": "JEMUR_OPTIMAL",
+      "expected_class": 0,
+      "expected_conf": 0.866,
+      "timestamp": "2026-09-19T10:00",
+      "features": [
+        28.2,
+        55.0,
+        9.8934,
+        0.8911,
+        0.0,
+        0.2667,
+        -1.5,
+        0.0385,
+        0.04,
+        0.135
+      ]
+    },
+    {
+      "id": "H1",
+      "class_name": "WASPADA_TARIK_PROAKTIF",
+      "expected_class": 1,
+      "expected_conf": 0.885,
+      "timestamp": "2026-11-01T15:00",
+      "features": [
+        31.3,
+        43.0,
+        14.0681,
+        0.6944,
+        0.0,
+        -0.0667,
+        0.1667,
+        -0.0374,
+        0.98,
+        0.735
+      ]
+    },
+    {
+      "id": "H2",
+      "class_name": "HUJAN_DARURAT",
+      "expected_class": 2,
+      "expected_conf": 1.0,
+      "timestamp": "2026-11-19T17:00",
+      "features": [
+        24.5,
+        83.0,
+        3.0777,
+        0.1011,
+        0.1248,
+        -0.15,
+        1.0,
+        -0.0426,
+        0.99,
+        0.985
+      ]
+    },
+    {
+      "id": "H3",
+      "class_name": "MALAM_ATAU_LEMBAB",
+      "expected_class": 3,
+      "expected_conf": 0.7993,
+      "timestamp": "2026-10-01T07:00",
+      "features": [
+        22.6,
+        88.0,
+        2.0893,
+        0.1522,
+        0.0,
+        0.3167,
+        -1.1667,
+        0.0243,
+        0.39,
+        0.075
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-28T06:20:00.000Z" agent="DryGuard" version="24.7.17" type="device">
+  <diagram id="alur-implementasi-dryguard" name="Alur-Implementasi">
+    <mxGraphModel dx="1400" dy="496" grid="1" gridSize="4" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="496" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Background Column Containers -->
+        <mxCell id="grp_in" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#CCCCCC;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="16" y="16" width="340" height="464" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_in" value="INPUT SENSOR &amp; API" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#4A4A4A;fontSize=12;fontFamily=Arial;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="16" y="24" width="340" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="grp_proc" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#CCCCCC;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="408" y="16" width="548" height="464" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_proc" value="PROSES UTAMA (ESP32-D0WD-V3)" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#4A4A4A;fontSize=12;fontFamily=Arial;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="408" y="24" width="548" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="grp_out" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F7F7F5;strokeColor=#CCCCCC;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="1008" y="16" width="376" height="464" as="geometry"/>
+        </mxCell>
+        <mxCell id="hdr_out" value="OUTPUT AKTUATOR &amp; UI" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#4A4A4A;fontSize=12;fontFamily=Arial;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1008" y="24" width="376" height="24" as="geometry"/>
+        </mxCell>
+
+        <!-- Left Column Nodes (x=36..336) -->
+        <mxCell id="rain" value="&lt;div style=&quot;line-height:1.35;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;Rain Sensor (AO)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#525252;&quot;&gt;GPIO 34 · ADC1 (20x cal)&lt;br&gt;4095 kering → 1909 basah&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="36" y="64" width="300" height="76" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ldr" value="&lt;div style=&quot;line-height:1.35;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;LDR Cahaya (AO)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#525252;&quot;&gt;GPIO 35 · ADC1 (20x cal)&lt;br&gt;3766 gelap → 2154 terang&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="36" y="156" width="300" height="76" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="aht25" value="&lt;div style=&quot;line-height:1.35;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;AHT25 (I2C 0x38)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#525252;&quot;&gt;SDA=GPIO 22 · SCL=GPIO 23&lt;br&gt;CRC-8 · T -2,1°C · RH -10%&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="36" y="248" width="300" height="76" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="weather" value="&lt;div style=&quot;line-height:1.35;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;3 Weather APIs (15 mnt)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#525252;&quot;&gt;BMKG · Open-Meteo · MET No.&lt;br&gt;Sumber: BMKG (Gratis, TLS)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#EFEFED;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="36" y="376" width="300" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Center Column Nodes (x=428..936) -->
+        <mxCell id="esp32" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#111111;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="428" y="64" width="508" height="288" as="geometry"/>
+        </mxCell>
+        <mxCell id="esp32_title" value="ESP32 (Edge AI Dual-Tree · DOUT 40 MHz)" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#111111;fontSize=15;fontFamily=Arial;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="444" y="76" width="476" height="34" as="geometry"/>
+        </mxCell>
+        <mxCell id="esp32_div1" value="" style="line;strokeWidth=1;strokeColor=#D0D0CC;fillColor=none;html=1;" vertex="1" parent="1">
+          <mxGeometry x="452" y="114" width="460" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="esp32_body" value="&lt;div style=&quot;line-height:1.58;&quot;&gt;1. Normalisasi ADC 0,0–1,0 &amp;amp; deadband hujan &amp;lt; 0,05&lt;br&gt;2. Bentuk 10 fitur cuaca + ring-buffer tren 10 menit&lt;br&gt;3. Online: Hybrid DT (10 fitur, 13 node, ~0,70 KB)&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;Offline (&amp;gt;45 mnt): Local DT (8 fitur, 11 node, ~0,67 KB)&lt;br&gt;4. Safety override rain ≥ 0,35 &amp;amp; hysteresis 3×&lt;/div&gt;" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#222222;fontSize=12.5;fontFamily=Arial;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;" vertex="1" parent="1">
+          <mxGeometry x="456" y="128" width="452" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="esp32_div2" value="" style="line;strokeWidth=1;strokeColor=#D0D0CC;fillColor=none;html=1;" vertex="1" parent="1">
+          <mxGeometry x="452" y="284" width="460" height="8" as="geometry"/>
+        </mxCell>
+        <mxCell id="esp32_foot" value="0 Optimal · 1 Waspada · 2 Hujan · 3 Malam/Lembap" style="text;html=1;whiteSpace=wrap;fillColor=none;strokeColor=none;fontColor=#111111;fontSize=13;fontFamily=Arial;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="444" y="298" width="476" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pwr" value="&lt;b style=&quot;font-size:13.5px;color:#111111;&quot;&gt;Catu 5V Eksternal + 3V3 AHT25 + Common GND&lt;/b&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F9F9F7;strokeColor=#525252;strokeWidth=1.2;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="428" y="396" width="508" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Right Column Nodes (x=1028..1364) -->
+        <mxCell id="blynk" value="&lt;div style=&quot;line-height:1.4;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;Blynk IoT (Wi-Fi)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#525252;&quot;&gt;Web (11 widget) &amp;amp; Mobile HTML&lt;br&gt;V1–V10 → kontrol mode&lt;br&gt;Auto / Extend / Retract / Off&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="72" width="336" height="116" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="stepper" value="&lt;div style=&quot;line-height:1.4;&quot;&gt;&lt;b style=&quot;font-size:15px;color:#111111;&quot;&gt;ULN2003 + Stepper&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11.5px;color:#525252;&quot;&gt;28BYJ-48 (baru, 5V)&lt;br&gt;GPIO 13, 12, 14, 27&lt;br&gt;HALF4WIRE(13, 14, 12, 27)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#262626;strokeWidth=1.5;fontFamily=Arial;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="1028" y="224" width="336" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- Straight Horizontal Edges: Left -> ESP32 -->
+        <mxCell id="e_rain" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.1319;entryDx=0;entryDy=0;" edge="1" parent="1" source="rain" target="esp32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_ldr" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.4514;entryDx=0;entryDy=0;" edge="1" parent="1" source="ldr" target="esp32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_aht25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7708;entryDx=0;entryDy=0;" edge="1" parent="1" source="aht25" target="esp32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Clean 90-degree Orthogonal Bent Edge: 3 Weather APIs -> ESP32 -->
+        <mxCell id="e_weather" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.9375;entryDx=0;entryDy=0;" edge="1" parent="1" source="weather" target="esp32">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="382" y="416"/>
+              <mxPoint x="382" y="334"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Straight Horizontal Edges: ESP32 -> Right -->
+        <mxCell id="e_blynk" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.2292;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="esp32" target="blynk">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_stepper" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E1E1E;strokeWidth=1.8;endArrow=classic;endFill=1;endSize=8;exitX=1;exitY=0.7639;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="esp32" target="stepper">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Power Dashed Edges -->
+        <mxCell id="e_pwr_esp" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#666666;strokeWidth=1.4;dashed=1;dashPattern=5 4;endArrow=classic;endFill=1;endSize=7;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pwr" target="esp32">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_pwr_step" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#666666;strokeWidth=1.4;dashed=1;dashPattern=5 4;endArrow=classic;endFill=1;endSize=7;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pwr" target="stepper">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1196" y="426"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
