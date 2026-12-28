@@ -6,93 +6,200 @@ Repositori mata kuliah **Kecerdasan Buatan** (`BS1TE-48-REG-03 [HUE]`, S1 Teknik
 - **Muhammad Syarif Hidayat Hadari** (`dev1/muhammad-syarif-hidayat-hadari`)
 - **Zaedal Musthofa** (`dev2/zaedal-musthofa`)
 
+Repositori firmware ESP32 pendamping (standalone): [`sar1p/DryGuard`](https://github.com/sar1p/DryGuard) (tersinkronisasi ke [`program5_tubes_edge_ai/firmware/`](program5_tubes_edge_ai/firmware/)).
+
 ---
 
 ## Navigasi 5 Program Wajib
 
 | # | Program | Lokasi Folder / File | Cara Menjalankan Singkat |
 |---|---|---|---|
-| **1** | **Fuzzy Logic** (Mamdani, Zero-Order Sugeno, ANFIS) | `fuzzy_logic/`, `app.py` | Jalankan aplikasi Streamlit (`run.bat` / `bash run.sh`) → menu *Fuzzy speed control* |
-| **2** | **Search Algorithm** (A*, D* Lite, AD*) | `search_algorithm/`, `app.py` | Jalankan aplikasi Streamlit → menu *Routing / Comparison* |
-| **3** | **Multi-Agent System & Diagnostics** (MAS, CBS, Expert System, Bayesian Network) | `multi_agent_system/`, `expert_system/`, `app.py` | Jalankan aplikasi Streamlit → menu *Fleet coordination* / CLI `expert_system` |
-| **4** | **Tutorial TensorFlow & Keras** (`y = sin(x)`) | [`program4_tensorflow_keras/`](program4_tensorflow_keras/) | Buka `tutorial_tensorflow_keras_sine.ipynb` di Google Colab → **Runtime → Run all** |
-| **5** | **Tugas Besar: Edge AI Proactive Smart Clothesline** (ESP32 + AHT25 + 3 Weather APIs + Dual-Tree ML) | [`program5_tubes_edge_ai/`](program5_tubes_edge_ai/) | Colab: `colab/Tubes_EdgeAI_Clothesline.ipynb` · Firmware: `firmware/` (PlatformIO) |
+| **1** | **Fuzzy Logic** (Mamdani, Zero-Order Sugeno, ANFIS) | [`fuzzy_logic/`](fuzzy_logic/), [`expert_system/anfis.py`](expert_system/anfis.py), [`app.py`](app.py) | Jalankan aplikasi Streamlit ([`run.bat`](run.bat) / `bash run.sh`) → menu *Fuzzy speed control* |
+| **2** | **Search Algorithm** (A*, D* Lite, AD*) | [`search_algorithm/`](search_algorithm/), [`app.py`](app.py) | Jalankan aplikasi Streamlit → menu *Routing / Comparison* |
+| **3** | **Multi-Agent System & Diagnostics** (MAS, CBS, Expert System, Bayesian Network) | [`multi_agent_system/`](multi_agent_system/), [`search_algorithm/cbs.py`](search_algorithm/cbs.py), [`expert_system/`](expert_system/), [`app.py`](app.py) | Jalankan aplikasi Streamlit → menu *Fleet coordination* / CLI `python -m expert_system` |
+| **4** | **Tutorial TensorFlow & Keras** (`y = sin(x)`) | [`program4_tensorflow_keras/`](program4_tensorflow_keras/) | Buka [`tutorial_tensorflow_keras_sine.ipynb`](program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb) di Google Colab → **Runtime → Run all** |
+| **5** | **Tugas Besar: Edge AI Proactive Smart Clothesline** (ESP32 + AHT25 + 3 Weather APIs + Dual-Tree ML + Blynk) | [`program5_tubes_edge_ai/`](program5_tubes_edge_ai/) | Colab: [`Tubes_EdgeAI_Clothesline.ipynb`](program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb) · Firmware: [`firmware/`](program5_tubes_edge_ai/firmware/) (PlatformIO) |
 
 ---
 
-## Panduan Menjalankan Berurutan (Reproducible Demo)
+## Tutorial Setup dari Nol (Step-by-Step Reproducible Setup)
 
-### A. Program 1–3 (Aplikasi Streamlit Utama)
-1. **Windows:** double-click `run.bat` (atau jalankan installer PowerShell di bawah). **Linux/macOS:** `bash run.sh`.
-   ```powershell
-   pip install -r requirements.txt -c constraints.txt
-   streamlit run app.py
-   ```
-2. Uji otomatis seluruh modul Program 1–3 (status terakhir: **`245 passed`**):
+### Prasyarat Sistem
+- **Git** (untuk *clone* repositori; opsional jika memakai `install.ps1` / `install.sh` yang mendukung unduh ZIP otomatis)
+- **Python 3.12 (64-bit)** (untuk instalasi manual `.venv`; launcher otomatis `run.bat` / `run.sh` dapat menyiapkan runtime Python 3.12 lokal di `.runtime/`)
+- **Google Colab** (browser modern, untuk menjalankan notebook Program 4 & Program 5 tanpa setup Python/GPU lokal)
+- **PlatformIO CLI / VS Code (PlatformIO IDE)** + compiler **`g++`** (opsional, khusus untuk build/flash firmware ESP32 dan menjalankan 46 unit test C++ Program 5)
+- **Akun Blynk Cloud gratis** (`https://blynk.cloud`, opsional, khusus untuk dashboard IoT Web & Mobile HTML Program 5)
+
+### Langkah 0 — Clone Repositori & Aktifkan Virtual Environment (`.venv`)
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/sar1p/AI-TE-103.git
+cd AI-TE-103
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS (Bash/Zsh):**
+```bash
+git clone https://github.com/sar1p/AI-TE-103.git
+cd AI-TE-103
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+### Langkah 1 — Program 1–3 (Aplikasi Streamlit Utama: Fuzzy Logic, Search, MAS & Diagnostics)
+
+#### Opsi A: Launcher & Installer Otomatis (Tanpa Setup Global)
+- **Windows (dari repo lokal):** double-click [`run.bat`](run.bat) (atau [`run_demo.bat`](run_demo.bat)) untuk menyiapkan `.venv` Python 3.12 secara lokal, memasang dependensi terkunci, dan membuka Streamlit otomatis di browser.
+- **Windows (installer otomatis dari nol via PowerShell):** gunakan [`install.ps1`](install.ps1) untuk meng-clone/mengunduh proyek ke `Downloads\AI-TE-103` lalu menjalankan launcher:
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+  ```
+- **Linux / macOS (dari repo lokal):** jalankan [`run.sh`](run.sh) lewat Terminal (`bash run.sh`), atau buka [`run.command`](run.command) pada clone Git macOS.
+- **Linux / macOS (installer otomatis dari nol):** jalankan [`install.sh`](install.sh) (`bash install.sh`) untuk meng-clone/mengunduh proyek ke `~/Downloads/AI-TE-103` lalu menjalankan `run.sh`.
+- Rincian opsi launcher (`--verify`, `--setup-only`, `--no-browser`, `--port`): [`docs/WINDOWS_LAUNCHER.md`](docs/WINDOWS_LAUNCHER.md) & [`docs/UNIX_LAUNCHER.md`](docs/UNIX_LAUNCHER.md).
+
+#### Opsi B: Instalasi Manual & Uji Otomatis (`245 passed`)
+Di dalam `.venv` yang sudah aktif:
+```bash
+pip install -r requirements.txt -c constraints.txt
+streamlit run app.py
+```
+Jalankan seluruh unit test Program 1–3 (status terverifikasi: **`245 passed`**):
+```bash
+pip install -r requirements-dev.txt -c constraints.txt
+pytest -q
+```
+*(Alternatif CLI per modul: `python -m expert_system`, `python -m fuzzy_logic`, `python -m multi_agent_system`, dan `python search_algorithm/main.py`.)*
+
+### Langkah 2 — Program 4 (Tutorial TensorFlow & Keras — `y = sin(x)`)
+Panduan ringkas tersedia di [`program4_tensorflow_keras/README.md`](program4_tensorflow_keras/README.md).
+1. **Google Colab (Disarankan):** buka [`program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb`](program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb) di Google Colab, lalu klik **Runtime → Run all** untuk menjalankan perbandingan **Model 1 (`16 → 1`)** vs **Model 2 (`16 → 16 → 1`)** pada kurva `y = sin(x)` dengan *Gaussian noise*.
+2. **Jalankan Lokal:**
    ```bash
-   pip install -r requirements-dev.txt -c constraints.txt
-   pytest -q
+   pip install tensorflow numpy matplotlib notebook
+   jupyter notebook program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb
    ```
 
-### B. Program 4 (Google Colab — TensorFlow & Keras Sine)
-1. Buka [`program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb`](program4_tensorflow_keras/tutorial_tensorflow_keras_sine.ipynb) di Google Colab.
-2. Klik **Runtime → Run all** untuk menjalankan perbandingan **Model 1 (`16 → 1`)** vs **Model 2 (`16 → 16 → 1`)** pada kurva `y = sin(x)` dengan *Gaussian noise*.
-
-### C. Program 5 (Tugas Besar — Colab & Training Dual-Tree ML)
-1. Masuk ke folder `program5_tubes_edge_ai/`:
+### Langkah 3 — Program 5 (Colab, Training Dual-Tree ML & 3 Weather APIs)
+Dependensi ML Program 5 diisolasi pada [`program5_tubes_edge_ai/requirements.txt`](program5_tubes_edge_ai/requirements.txt) agar tidak bentrok dengan `constraints.txt` milik Program 1–3.
+1. **Google Colab (100% *Self-Contained*):** buka [`program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb`](program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb) di Google Colab, lalu klik **Runtime → Run all** (sudah mencakup uji live **BMKG + Open-Meteo + MET Norway**, training 8 algoritma ML, ablasi Local vs Hybrid + noise, dan ekspor header C `model_edge_ai.h`).
+2. **Training & Uji Live 3 API Cuaca Lokal:**
    ```bash
    pip install -r program5_tubes_edge_ai/requirements.txt
    python program5_tubes_edge_ai/colab/train_and_export.py
-   ```
-2. Atau buka [`program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb`](program5_tubes_edge_ai/colab/Tubes_EdgeAI_Clothesline.ipynb) di Google Colab lalu klik **Runtime → Run all** (sudah mencakup uji live **BMKG + Open-Meteo + MET Norway**).
-3. Uji client 3 API cuaca gratis (tanpa API key) secara langsung:
-   ```bash
    python program5_tubes_edge_ai/colab/weather_apis.py
    ```
+   Hasil training tersimpan pada [`program5_tubes_edge_ai/colab/model_edge_ai.h`](program5_tubes_edge_ai/colab/model_edge_ai.h), [`program5_tubes_edge_ai/colab/results_summary.json`](program5_tubes_edge_ai/colab/results_summary.json), dan grafik evaluasi pada [`program5_tubes_edge_ai/colab/figures/`](program5_tubes_edge_ai/colab/figures/).
 
-### D. Program 5 (Firmware ESP32 + Native Unit Test)
-1. Jalankan 46 unit test C++ tanpa hardware (compiler `-std=c++11 -Wall -Wextra -Werror -pedantic`):
-   ```bash
-   python program5_tubes_edge_ai/firmware/tools/run_tests.py
-   ```
-2. Build & flash ke ESP32 menggunakan PlatformIO:
-   ```bash
-   pio run -d program5_tubes_edge_ai/firmware -t upload --upload-port COM3
-   ```
-3. (Untuk mode Online 3 API + Blynk) Salin `Secrets.example.h` menjadi `Secrets.h` secara lokal (jangan pernah di-commit!) dan isi SSID/Password Wi-Fi (`PRIMARY` + `FALLBACK` opsional) serta token Blynk (`TMPL662RYRQiX`, pin `V1..V10`).
-4. Perintah Serial Monitor (`115200` baud): `help`, `status`, `parity`, `weather`, `diag i2c`, `cal rain_dry`, `cal rain_wet`, `cal ldr_dark`, `cal ldr_bright`, `cal aht`, `mode auto|extend|retract|off`.
+### Langkah 4 — Program 5 (Firmware ESP32 + Hardware Setup)
 
-### E. Program 5 (Skematik Hardware & Slide Presentasi)
-- **Skematik Rangkaian (EasyEDA Pro):** [`program5_tubes_edge_ai/hardware/`](program5_tubes_edge_ai/hardware/) — `DryGuard_EdgeAI_Clothesline.pdf`, `DryGuard_EdgeAI_Clothesline.png`, `DryGuard_EdgeAI_Clothesline_BOM.csv`, dan arsip proyek `DryGuard_EdgeAI_Clothesline.zip`.
-- **Slide Presentasi & Diagram Alur (Draw.io):** [`program5_tubes_edge_ai/presentation/`](program5_tubes_edge_ai/presentation/) — `Tubes_EdgeAI_Clothesline_Kelompok1.pptx`, `Tubes_EdgeAI_Clothesline_Kelompok1.pdf`, `diagram_alur_implementasi.drawio`, dan `diagram_alur_implementasi.png`.
+#### 4.1 Wiring Pinout Fisik ESP32 (`ESP32-D0WD-V3 rev 3.1`)
+
+| Komponen | Pin ESP32 | Catu Daya & Ground | Catatan Kalibrasi & Protokol |
+|---|---|---|---|
+| **AHT25** (Suhu & Kelembapan, `I2C 0x38`) | `SDA = GPIO 22`, `SCL = GPIO 23` | `VCC = 3V3`, `GND = Common GND` | CRC-8 `0x31`, soft-reset `0xBA`, offset `T = -2.1°C` & `RH = -10.0%` sejajar konsensus 3-API (`81.2%`), polling `>= 2000 ms`, Wi-Fi safe (menggantikan DHT11) |
+| **Rain Sensor** (`AO`, ADC1, *inverted*) | `AO = GPIO 34` | `VCC = 3V3`, `GND = Common GND` | Kalibrasi 20×: `dry = 4095`, `wet = 1909`, `deadband < 0.05`, override darurat `>= 0.35` |
+| **LDR Sensor** (`AO`, ADC1, *inverted*) | `AO = GPIO 35` | `VCC = 3V3`, `GND = Common GND` | Kalibrasi 20×: `dark = 3766`, `bright = 2154` |
+| **Stepper 28BYJ-48 + Driver ULN2003** | `IN1..IN4 = GPIO 13, 12, 14, 27` | `VCC = 5V`, `GND = Common GND` | Urutan `AccelStepper`: `13, 14, 12, 27`; wajib **Common GND** dengan ESP32 dan jangan catu motor dari pin GPIO ESP32 |
+
+#### 4.2 Install PlatformIO CLI
+```bash
+pip install platformio
+```
+*(Atau gunakan ekstensi **PlatformIO IDE** di VS Code.)*
+
+#### 4.3 Siapkan `Secrets.h` Lokal (JANGAN Pernah Di-Commit)
+Salin [`Secrets.example.h`](program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h) menjadi `Secrets.h` di folder yang sama, lalu isi `WIFI_SSID` / `WIFI_PASSWORD` (opsional `WIFI_FALLBACK_SSID` / `WIFI_FALLBACK_PASSWORD` untuk failover otomatis), `BLYNK_TEMPLATE_ID` (`TMPL662RYRQiX`), dan `BLYNK_AUTH_TOKEN`.
+
+**Windows (PowerShell):**
+```powershell
+Copy-Item program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.example.h program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.h
+git check-ignore program5_tubes_edge_ai\firmware\firmware\dryguard\src\Secrets.h
+```
+
+**Linux / macOS:**
+```bash
+cp program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.example.h program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.h
+git check-ignore program5_tubes_edge_ai/firmware/firmware/dryguard/src/Secrets.h
+```
+*(Aturan `**/Secrets.h` sudah aktif di [`.gitignore`](.gitignore). Jika `Secrets.h` dibiarkan kosong atau tidak dibuat, firmware tetap dapat dikompilasi dan berjalan dalam mode Offline Local-Only AI.)*
+
+#### 4.4 Jalankan 46 Unit Test C++ Tanpa Hardware (`46/46 PASS`)
+Membutuhkan `g++` (kompilasi ketat `-std=c++11 -Wall -Wextra -Werror -pedantic`):
+```bash
+python program5_tubes_edge_ai/firmware/tools/run_tests.py
+```
+
+#### 4.5 Build & Flash ke ESP32
+```bash
+pio run -d program5_tubes_edge_ai/firmware -t upload --upload-port COM3
+```
+*(Ganti `COM3` sesuai port serial OS Anda, mis. `/dev/ttyUSB0` di Linux atau `/dev/cu.usbserial-*` di macOS. Konfigurasi di [`platformio.ini`](program5_tubes_edge_ai/firmware/platformio.ini) menetapkan partisi `min_spiffs.csv`, **`board_build.flash_mode = dout`**, dan **`board_build.f_flash = 40000000L` (`40 MHz`)** agar boot stabil tanpa loop pada modul flash SPI.)*
+
+#### 4.6 Serial Monitor (`115200` baud) & Daftar Perintah CLI
+```bash
+pio device monitor --port COM3 --baud 115200
+```
+
+| Perintah Serial | Fungsi |
+|---|---|
+| `help` | Menampilkan seluruh perintah CLI yang tersedia |
+| `status` | Menampilkan status motor, pembacaan AHT25/Rain/LDR, konsensus 3 API, keputusan AI, dan memori heap |
+| `parity` | Menjalankan uji paritas 8 vektor Dual-Tree (`V0..V3` + `H0..H3`) dan benchmark latensi langsung di chip |
+| `weather` | Memicu pengambilan manual 3 API cuaca (BMKG, Open-Meteo, MET Norway) |
+| `diag i2c` | Diagnostik bus I2C & pembacaan register sensor AHT25 (`0x38`) |
+| `cal rain_dry` / `cal rain_wet` | Kalibrasi 20 sampel ADC sensor hujan kondisi kering / basah |
+| `cal ldr_dark` / `cal ldr_bright` | Kalibrasi 20 sampel ADC sensor cahaya LDR kondisi gelap / terang |
+| `cal aht` | Uji baca 20 sampel suhu & kelembapan sensor AHT25 |
+| `mode auto` / `mode extend` / `mode retract` / `mode off` | Mengatur mode kontrol (`AUTO`, bentangkan manual, tarik manual, atau matikan sistem) |
+
+Panduan detail firmware: [`program5_tubes_edge_ai/firmware/docs/SETUP.md`](program5_tubes_edge_ai/firmware/docs/SETUP.md) · [`program5_tubes_edge_ai/firmware/docs/TROUBLESHOOTING.md`](program5_tubes_edge_ai/firmware/docs/TROUBLESHOOTING.md) · [`program5_tubes_edge_ai/firmware/docs/ARCHITECTURE.md`](program5_tubes_edge_ai/firmware/docs/ARCHITECTURE.md) · [`program5_tubes_edge_ai/firmware/docs/TESTING.md`](program5_tubes_edge_ai/firmware/docs/TESTING.md).
+
+### Langkah 5 — Program 5 (Dashboard Blynk Web & Mobile HTML)
+1. Masuk ke **Blynk Console** (`https://blynk.cloud`) → buat template **`DryGuard Edge AI`** (ID template referensi: **`TMPL662RYRQiX`**, paket Free Tier 10 datastream `V1..V10`):
+
+| Virtual Pin | Datastream | Tipe & Rentang | Fungsi & Widget |
+|---|---|---|---|
+| `V1` | `temp_c` | Double (`0..60 °C`) | Suhu AHT25 (Gauge / Chart) |
+| `V2` | `rh_pct` | Double (`0..100 %`) | Kelembapan AHT25 (Gauge / Chart) |
+| `V3` | `ldr_norm` | Double (`0..1`) | Intensitas cahaya ternormalisasi |
+| `V4` | `rain_norm` | Double (`0..1`) | Indeks basah sensor hujan (`>= 0.35` override darurat) |
+| `V5` | `drying_index` | Double (`0..100`) | Indeks kelayakan jemur |
+| `V6` | `ai_class` | Integer (`0..3`) | Kelas AI (`0` Optimal, `1` Waspada, `2` Hujan, `3` Malam/Lembab) |
+| `V7` | `ai_confidence` | Double (`0..100 %`) | Tingkat keyakinan prediksi AI |
+| `V8` | `position_text` | String | Status posisi (`EXTENDED`, `RETRACTED`, `EXTENDING >>`, `<< RETRACTING`, `PARTIAL`, `SYSTEM OFF`) |
+| `V9` | `override_mode` | Integer (`0..3`) | Kontrol mode (`0 = AUTO`, `1 = EXTEND`, `2 = RETRACT`, `3 = OFF`) |
+| `V10` | `weather_consensus` | String | Ringkasan konsensus 3 API (`3/3 API R:..% C:..% Sumber:BMKG`) |
+
+2. **Blynk Web Dashboard:** susun 11 widget (kartu pembacaan sensor, kontrol mode `V9`, status AI/posisi, dan grafik tren) pada tab *Web Dashboard*.
+3. **Blynk Mobile HTML Widget:** pada *Developer Zone → Template `DryGuard Edge AI` → Mobile Dashboard*, tambahkan widget **Custom HTML / WebView**, unggah berkas [`program5_tubes_edge_ai/blynk/dryguard-mobile.html`](program5_tubes_edge_ai/blynk/dryguard-mobile.html), lalu hubungkan seluruh datastream **`V1..V10`** di pengaturan widget. Widget mendukung tema Dark/Light, indikator posisi (`AUTO · EXTENDED / RETRACTED`), konsensus 3 API, dan kontrol mode langsung.
+
+### Langkah 6 — Program 5 (Skematik Hardware EasyEDA Pro & Slide Presentasi)
+- **Skematik Rangkaian (EasyEDA Pro):** [`program5_tubes_edge_ai/hardware/`](program5_tubes_edge_ai/hardware/) — [`DryGuard_EdgeAI_Clothesline.pdf`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.pdf), [`DryGuard_EdgeAI_Clothesline.png`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.png), [`DryGuard_EdgeAI_Clothesline_BOM.csv`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline_BOM.csv), dan arsip proyek [`DryGuard_EdgeAI_Clothesline.zip`](program5_tubes_edge_ai/hardware/DryGuard_EdgeAI_Clothesline.zip).
+- **Slide Presentasi (11 Slide) & Diagram Alur (Draw.io):** [`program5_tubes_edge_ai/presentation/`](program5_tubes_edge_ai/presentation/) — [`Tubes_EdgeAI_Clothesline_Kelompok1.pptx`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pptx), [`Tubes_EdgeAI_Clothesline_Kelompok1.pdf`](program5_tubes_edge_ai/presentation/Tubes_EdgeAI_Clothesline_Kelompok1.pdf), [`diagram_alur_implementasi.drawio`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.drawio), dan [`diagram_alur_implementasi.png`](program5_tubes_edge_ai/presentation/diagram_alur_implementasi.png).
 
 ---
 
 ## Ringkasan Tugas Besar — Edge AI Proactive Smart Clothesline
 
-### Arsitektur Hardware & 3 Weather APIs (Dayeuhkolot / Telkom University)
+### Arsitektur 3 Weather APIs & Failover (Dayeuhkolot / Telkom University)
 - **Koordinat:** `-6.9733, 107.6303` | **BMKG ADM4:** `32.04.12.2002` (`Dayeuhkolot, Kab. Bandung`)
-- **MCU:** ESP32 (`ESP32-D0WD-V3 rev 3.1`, Dual-Core 240 MHz, 4 MB Flash, `min_spiffs.csv`)
-- **Pinout Fisik:**
-  - Stepper 28BYJ-48 + ULN2003: `GPIO 13, 12, 14, 27` (urutan AccelStepper: `13, 14, 12, 27`)
-  - Rain Sensor (`AO`, ADC1, inverted): `GPIO 34` (kalibrasi 20×: `dry=4095`, `wet=1909`, `deadband < 0.05`, override darurat `>= 0.35`)
-  - LDR (`AO`, ADC1, inverted): `GPIO 35` (kalibrasi 20×: `dark=3766`, `bright=2154`)
-  - **AHT25 (`I2C 0x38`, `3V3`, `GND`):** `SDA = GPIO 22`, `SCL = GPIO 23` (CRC-8 verified, soft-reset `0xBA`, offset `kAhtTempOffsetC = -2.1°C` & `kAhtRhOffsetPct = -10.0%` sejajar konsensus 3-API `81.2%`, polling `>= 2000 ms`, Wi-Fi safe — menggantikan DHT11)
+- **MCU:** ESP32 (`ESP32-D0WD-V3 rev 3.1`, Dual-Core 240 MHz, 4 MB Flash, `min_spiffs.csv`, `dout @ 40 MHz`)
 - **3 API Cuaca Gratis Tanpa API Key** (diambil berurutan tiap 15 menit pada Core 1 prio 1 dengan *early-exit* JSON `< 3 KB` agar RAM aman & Core 0 bebas untuk Wi-Fi/TLS):
   1. **BMKG Publik** (`https://www.bmkg.go.id/publik/cuaca/32.04.12.2002`, endpoint resmi TLS 1.2) — **Sumber: BMKG** (kode `60/61 = Hujan Ringan`, `63 = Sedang`, `65/80/95/97 = Lebat/Petir`)
   2. **Open-Meteo** (`api.open-meteo.com/v1/forecast`, payload `~718–900 B`)
   3. **MET Norway / Yr.no** (`api.met.no/weatherapi/locationforecast/2.0/compact`, *early-exit* setelah slot awal dari `~40 KB`)
-- **Wi-Fi Priority Failover:** otomatis coba jaringan `PRIMARY` dulu, lalu `FALLBACK` jika `PRIMARY` tidak terdeteksi/putus, dan memprioritaskan kembali ke `PRIMARY` saat `FALLBACK` terputus.
-- **Peta Virtual Pins Blynk IoT (`V1..V10`, template `TMPL662RYRQiX`, Free Tier 10 datastream):**
-  - `V1`: `temp_c` | `V2`: `rh_pct` | `V3`: `ldr_norm` | `V4`: `rain_norm` | `V5`: `drying_index`
-  - `V6`: `ai_class` (`0..3`) | `V7`: `ai_confidence` (`0–100%`) | `V8`: `position_text` | `V9`: `override_mode` (`0=AUTO, 1=EXTEND, 2=RETRACT, 3=OFF`) | `V10`: `weather_consensus` (`3/3 API ... Sumber:BMKG`)
+- **Wi-Fi Priority Failover:** otomatis mencoba jaringan `PRIMARY` lebih dulu, beralih ke `FALLBACK` jika `PRIMARY` tidak terdeteksi/putus, dan kembali memprioritaskan `PRIMARY` ketika `FALLBACK` terputus.
 
 ### Dataset & Kontrak Fitur
 - **Sumber Data Training:** Gabungan **Open-Meteo Archive API** (ground truth) + **Historical Forecast API** (prakiraan NWP historis `t+1..t+2`) pada **2024-05-01 s.d. 2026-12-20** (**23.065 jam bersih**, split kronologis `70% / 15% / 15%`: Train `16.145` [di-augmentasi noise DHT11 menjadi `48.435`], Val `3.459`, Test `3.461`).
 - **Distribusi 4 Kelas:** `C0 JEMUR_OPTIMAL` (`5.631` / `24.41%`), `C1 WASPADA_TARIK_PROAKTIF` *dry-sensor* (`882` / `3.82%`), `C2 HUJAN_DARURAT` (`5.175` / `22.44%`), `C3 MALAM_ATAU_LEMBAB` (`11.377` / `49.33%`).
 - **Dual-Tree (`model_edge_ai.h`, total `~1.37 KB`):**
-  - **Local-Only (8 fitur):** fallback otomatis saat Wi-Fi/API offline (`0.67 KB`, 11 node, depth 5)
-  - **Hybrid 3-API (10 fitur):** lokal 8 fitur + `api_rain_risk` + `api_cloud_cover` (`0.70 KB`, 13 node, depth 5)
+  - **Local-Only (8 fitur):** `temp_c`, `rh_pct`, `dew_point_spread`, `ldr_norm`, `rain_norm`, `delta_temp_10m`, `delta_rh_10m`, `delta_ldr_10m` — fallback otomatis saat Wi-Fi/API offline (`0.67 KB`, 11 node, depth 5)
+  - **Hybrid 3-API (10 fitur):** 8 fitur lokal + `api_rain_risk` + `api_cloud_cover` (`0.70 KB`, 13 node, depth 5)
 
 ### Tabel 1 — Perbandingan Performa 8 Algoritma ML (Test Set Hybrid `n = 3.461`)
 
@@ -130,21 +237,22 @@ Formula: `Edge Score = 0.60*(F1_Macro*100) + 0.25*SizeScore(512KB) + 0.15*Latenc
 | **DT Hybrid 3-API (Clean)** | **`0.8768`** | **`0.4601`** | **`0.8033`** | **`11.6%`** |
 | **DT Hybrid 3-API (DHT11 Noisy)** | **`0.8769`** | **`0.4608`** | **`0.8197`** | **`11.8%`** |
 
-### Hasil Pengukuran Riil pada Chip ESP32 (`COM3`, `ESP32-D0WD-V3 rev 3.1`)
+### Hasil Pengukuran Riil & Uji Live End-to-End pada Chip ESP32 (`COM3`, `ESP32-D0WD-V3 rev 3.1`)
 - **Build & Memori (AHT25 I2C):** RAM `50.764 B` (`15.5%` dari `327.680 B`), Flash `966.693 B` (`49.2%` dari `1.966.080 B` partisi `min_spiffs.csv`, mode `dout @ 40 MHz`).
-- **Heap Saat Runtime (Wi-Fi + Blynk + 3 API aktif):** `heap_free = 161.000 B`, `heap_min = 105.320 B` (saat boot awal `249.192 B`, `0` reset, `rst:0x1`).
+- **Heap Runtime (Wi-Fi + Blynk + 3 API aktif):** `heap_free = 161.000 B`, `heap_min = 105.320 B` (`249.192 B` saat boot awal, **`0` reset**, `rst:0x1`).
 - **Paritas Inferensi Python vs C `float32`:**
   - Simulasi Test Set: Local-Only **`3.461/3.461` (`100%`)**, Hybrid **`3.461/3.461` (`100%`)**.
-  - Langsung di chip ESP32 (`parity`): **`8/8` vektor (`V0..V3` + `H0..H3`) PASS** (`Local_8feat = 0.030 µs/call`, `Hybrid_10feat = 0.030 µs/call`).
-- **Status Unit Test C++ Firmware:** **`46/46 PASS`** (Controller `20/20`, Blynk `V1..V10` + Wi-Fi Failover `6/6`, Storage NVS `8/8`, Weather Parsers `4/4`, Edge AI + AHT25 CRC-8 `8/8`).
-- **Uji Live Online (Wi-Fi + 3/3 API + Blynk Cloud):**
-  - Wi-Fi `PRIMARY` tersambung stabil; **3/3 API cuaca OK** langsung dari ESP32:
-    - **BMKG (`www.bmkg.go.id/publik/cuaca/32.04.12.2002`, TLS 1.2):** `T=22.0°C, RH=93%, risk=0.20, cloud=1.00 (Berawan, 3071B)` — **Sumber: BMKG**
-    - **Open-Meteo:** `T=21.8°C, RH=93%, risk=0.45, cloud=1.00 (730B)`
-    - **MET Norway:** `T=22.1°C, RH=93.6%, risk=0.80, cloud=1.00 (rain, 2559B)`
-    - **Konsensus `3/3`:** `risk=0.48, cloud=1.00, T=22.0°C, RH=93.2%`, AI mode **`hybrid=1`** (`JEMUR_OPTIMAL`, confidence `53.0%`).
-  - **Blynk Cloud (`DryGuard ESP32`, template `TMPL662RYRQiX`):** status **`Online`** (`ping: 23ms`), seluruh datastream **`V1..V10`** ter-update live (`v1=21.967`, `v2=93.2`, `v3=0.241`, `v4=0.0`, `v6=0`, `v7=53.021`, `v8="SYSTEM OFF"`, `v9=3`, `v10="3/3 API R:48% C:100% Sumber:BMKG"`).
-- **Status Uji Fisik Sensor:** Uji live `COM3` membuktikan **AHT25 (`I2C 0x38`, `SDA=22`, `SCL=23`, CRC-8)** **`20/20 OK`** (`T_mean=29.08°C`, `min 28.9`, `max 29.2`, **`RH_mean=77.54%`**, `min 77.5`, `max 77.6`, `dTd=4.34`, `dryIdx=62.7`), **kalibrasi 20× Rain & LDR terkunci** (`rainRaw=1840 → 1.000`, `ldrRaw=2197 → 0.973`), paritas AI di chip **`8/8 PASS`** (`0.026/0.025 µs/call`), Wi-Fi `PRIMARY`, **`3/3` API cuaca** (`BMKG/Open-Meteo/MET Norway`), dan **Blynk `V1..V10` Online (`ping: 22–28ms`)** stabil `0` reset.
+  - Langsung di chip ESP32 (`parity`): **`8/8 PASS`** (`V0..V3` + `H0..H3`, `Local_8feat = 0.030 µs/call`, `Hybrid_10feat = 0.030 µs/call`; `0.026/0.025 µs/call` pada uji akhir `COM3`).
+- **Status Unit Test Otomatis:**
+  - **Firmware C++ Program 5:** **`46/46 PASS`** (Controller `20/20`, Blynk `V1..V10` + Wi-Fi Failover `6/6`, Storage NVS `8/8`, Weather Parsers `4/4`, Edge AI + AHT25 CRC-8 `8/8`).
+  - **Suite Python Program 1–3:** **`245 passed`** (`pytest -q`).
+- **Uji Fisik Sensor & Aktuator Terkalibrasi (`COM3`):**
+  - **AHT25 (`I2C 0x38`, `SDA=22`, `SCL=23`, CRC-8):** uji repeatability `20/20 OK`; setelah kalibrasi offset (`kAhtTempOffsetC = -2.1°C`, `kAhtRhOffsetPct = -10.0%`), pembacaan live **`T = 26.2°C, RH = 81.1%`** sejajar dengan konsensus 3-API Dayeuhkolot **`81.2%`** (BMKG `83%`, Open-Meteo `80%`, MET Norway `80.7%`).
+  - **Kalibrasi ADC 20× Rain & LDR terkunci:** `rain 4095 → 1909` (`std = 0.00 / 3.54`), `ldr 3766 → 2154` (`std = 9.23 / 11.01`).
+  - **Aktuator Stepper 28BYJ-48 + ULN2003 baru:** terverifikasi berputar normal pada `GPIO 13, 12, 14, 27` dengan status live **`AUTO · EXTENDED / RETRACTED`** (saat kondisi kering cerah: `rain = 0.000`, `ldr = 1.000`, AI `JEMUR_OPTIMAL` confidence `86.6%`, `hybrid = 1`).
+- **Uji Live Online 3/3 API & Blynk Cloud (`TMPL662RYRQiX`):**
+  - Wi-Fi `PRIMARY` tersambung stabil; **3/3 API cuaca OK** langsung dari ESP32 (**BMKG** `www.bmkg.go.id/publik/cuaca/32.04.12.2002` TLS 1.2 — **Sumber: BMKG**, **Open-Meteo**, dan **MET Norway**).
+  - **Blynk Web Dashboard (11 widgets) + Blynk Mobile HTML Widget (`V1..V10`)** berstatus **`Online`** (`ping 22–28 ms`, **`0` reset**).
 
 ---
 

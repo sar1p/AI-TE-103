@@ -35,6 +35,8 @@ bool Application::begin() {
   Serial.println("[CLI] Type 'help' for status, parity, cal, weather, mode commands");
 
   sensors_.begin();
+  Serial.println("[M_INIT] start");
+  Serial.flush();
   if (!motor_.begin(restored.position)) {
     Serial.println("[FATAL] Could not start motor task/queues");
     return false;
@@ -136,7 +138,9 @@ void Application::runCalibration(const char* target) {
                     static_cast<unsigned>(okCount), static_cast<unsigned>(kCalibrationSamples),
                     tSum / okCount, tMin, tMax, hSum / okCount, hMin, hMax);
     } else {
-      Serial.println("[CAL_SUMMARY] aht ok=0/20 CHECK WIRING SDA=21/SCL=22/3V3/GND");
+      Serial.printf("[CAL_SUMMARY] aht ok=0/20 CHECK WIRING SDA=%u/SCL=%u/3V3/GND\n",
+                    static_cast<unsigned>(config::kI2cSdaPin),
+                    static_cast<unsigned>(config::kI2cSclPin));
     }
     return;
   }

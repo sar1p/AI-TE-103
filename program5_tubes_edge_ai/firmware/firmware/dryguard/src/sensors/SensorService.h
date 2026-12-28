@@ -17,6 +17,7 @@ class SensorService {
   bool ensureAht25Ready();
   bool readAht25(float& tempC, float& rhPct, uint8_t* rawOut = nullptr);
   SensorPolicy policy_;
+  bool i2cBusOk_ = false;
   bool ahtReady_ = false;
   bool hasValidAht_ = false;
   uint32_t lastAhtPollMs_ = 0;

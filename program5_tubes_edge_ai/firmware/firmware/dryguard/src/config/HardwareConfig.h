@@ -12,8 +12,8 @@ constexpr uint8_t kMotorIn3 = 14;
 constexpr uint8_t kMotorIn4 = 27;
 constexpr uint8_t kRainPin = 34;   // ADC1 (Wi-Fi safe, inverted)
 constexpr uint8_t kLightPin = 35;  // ADC1 (Wi-Fi safe, inverted)
-constexpr uint8_t kI2cSdaPin = 21;  // AHT25 SDA (I2C, 3V3, Wi-Fi safe)
-constexpr uint8_t kI2cSclPin = 22;  // AHT25 SCL (I2C, 3V3, Wi-Fi safe)
+constexpr uint8_t kI2cSdaPin = 22;  // AHT25 SDA (I2C, 3V3, Wi-Fi safe)
+constexpr uint8_t kI2cSclPin = 23;  // AHT25 SCL (I2C, 3V3, Wi-Fi safe)
 constexpr uint8_t kAht25Addr = 0x38;
 
 // Location: Dayeuhkolot / Telkom University, Kab. Bandung
@@ -27,11 +27,13 @@ constexpr Settings kSettings = {0, 4000, 2800, 3400, 100};
 constexpr float kMotorMaxSpeed = 1000.0f;
 constexpr float kMotorAcceleration = 1000.0f;
 
-// ADC linear calibration defaults (inverted polarity; refine via Serial 20x calibration)
-constexpr int kRainAdcDry = 4095;
-constexpr int kRainAdcWet = 1200;
-constexpr int kLdrAdcDark = 4095;
-constexpr int kLdrAdcBright = 400;
+// ADC linear calibration values (inverted polarity; measured 20x on COM3, 2026-12-27)
+constexpr int kRainAdcDry = 4095;    // mean=4095.0 std=0.00 min=4095 max=4095
+constexpr int kRainAdcWet = 1909;    // mean=1909.0 std=3.54 min=1904 max=1917
+constexpr int kLdrAdcDark = 3766;    // mean=3766.2 std=9.23 min=3729 max=3775
+constexpr int kLdrAdcBright = 2154;  // mean=2153.9 std=11.01 min=2143 max=2176
+constexpr float kAhtTempOffsetC = -2.1f;  // PCB/ESP32 self-heating compensation (~29.1C -> ~27.0C)
+constexpr float kAhtRhOffsetPct = -10.0f;  // RH offset aligned to 3-API Dayeuhkolot consensus (91.3% -> ~81.3%)
 constexpr float kRainDeadband = 0.05f;      // Dry-zone noise clamp -> 0.0
 constexpr float kRainOverrideNorm = 0.35f;  // Immediate emergency retract override
 

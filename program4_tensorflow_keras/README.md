@@ -6,7 +6,7 @@ Notebook Google Colab ini merupakan implementasi ulang runnable dari dokumen tug
 - **Google Colab:** Buka `tutorial_tensorflow_keras_sine.ipynb` di Colab lalu klik **Runtime → Run all**.
 - **Lokal:**
   ```bash
-  pip install tensorflow numpy matplotlib
+  pip install tensorflow numpy matplotlib notebook
   jupyter notebook tutorial_tensorflow_keras_sine.ipynb
   ```
 
